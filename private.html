@@ -28,7 +28,21 @@
 const companies={
   openai:{name:"OpenAI",sector:"Artificial intelligence",description:"AI research and deployment company developing and deploying advanced AI systems, including ChatGPT and the GPT model family.",source:"https://openai.com/",sourceLabel:"OpenAI"},
   databricks:{name:"Databricks",sector:"Enterprise software / AI",description:"Data and AI platform company providing infrastructure for data engineering, analytics and machine learning.",source:"https://www.databricks.com/",sourceLabel:"Databricks"},
-  stripe:{name:"Stripe",sector:"Financial technology",description:"Financial technology company building payments and financial infrastructure for internet businesses.",source:"https://stripe.com/",sourceLabel:"Stripe"}
+  stripe:{name:"Stripe",sector:"Financial technology",description:"Financial technology company building payments and financial infrastructure for internet businesses.",source:"https://stripe.com/",sourceLabel:"Stripe"},
+  bytedance:{name:"ByteDance",sector:"Internet / technology",description:"Technology company operating digital content, social media and enterprise software products.",source:"https://www.bytedance.com/",sourceLabel:"ByteDance"},
+  revolut:{name:"Revolut",sector:"Financial technology",description:"Financial technology company offering digital banking, payments and financial services.",source:"https://www.revolut.com/",sourceLabel:"Revolut"},
+  canva:{name:"Canva",sector:"Design software",description:"Visual communication and design software platform.",source:"https://www.canva.com/",sourceLabel:"Canva"},
+  perplexity:{name:"Perplexity",sector:"Artificial intelligence",description:"AI-powered answer engine and search technology company.",source:"https://www.perplexity.ai/",sourceLabel:"Perplexity"},
+  "mistral-ai":{name:"Mistral AI",sector:"Artificial intelligence",description:"AI company developing foundation models and enterprise AI products.",source:"https://mistral.ai/",sourceLabel:"Mistral AI"},
+  anduril:{name:"Anduril Industries",sector:"Defense technology",description:"Defense technology company developing autonomous systems and software-defined defense products.",source:"https://www.anduril.com/",sourceLabel:"Anduril"},
+  plaid:{name:"Plaid",sector:"Financial technology",description:"Financial technology platform connecting applications with consumers' financial accounts.",source:"https://plaid.com/",sourceLabel:"Plaid"},
+  discord:{name:"Discord",sector:"Communications software",description:"Communications platform for communities, friends and gaming groups.",source:"https://discord.com/",sourceLabel:"Discord"},
+  "epic-games":{name:"Epic Games",sector:"Interactive entertainment",description:"Interactive entertainment and game-development technology company.",source:"https://www.epicgames.com/",sourceLabel:"Epic Games"},
+  deepseek:{name:"DeepSeek",sector:"Artificial intelligence",description:"AI research and model-development company.",source:"https://www.deepseek.com/",sourceLabel:"DeepSeek"},
+  cognition:{name:"Cognition",sector:"Artificial intelligence",description:"AI software company developing autonomous software engineering systems.",source:"https://www.cognition.ai/",sourceLabel:"Cognition"},
+  ramp:{name:"Ramp",sector:"Financial technology",description:"Corporate finance platform for spend management, payments and financial operations.",source:"https://ramp.com/",sourceLabel:"Ramp"},
+  neuralink:{name:"Neuralink",sector:"Neurotechnology",description:"Neurotechnology company developing brain-computer interface systems.",source:"https://neuralink.com/",sourceLabel:"Neuralink"},
+  "blue-origin":{name:"Blue Origin",sector:"Aerospace",description:"Aerospace company developing reusable launch vehicles and space systems.",source:"https://www.blueorigin.com/",sourceLabel:"Blue Origin"}
 };
 const slug=new URLSearchParams(location.search).get("company");
 const company=companies[slug];
