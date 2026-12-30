@@ -1,4 +1,5 @@
 const ALLOWED_SYMBOLS = new Set(["AAPL", "NVDA", "MSFT", "AMZN", "GOOGL", "META", "TSLA", "BRK-B", "AVGO", "JPM", "WMT", "LLY"]);
+const PROVIDER_SYMBOLS = { "BRK-B": "BRK.B" };
 
 function send(res, status, body) {
   res.statusCode = status;
@@ -7,18 +8,23 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function numeric(value) {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return send(res, 405, { error: "Method not allowed." });
   }
 
-  const token = process.env.FINTRAX_FINNHUB_API_KEY;
-  if (!token) {
+  const apiKey = process.env.TWELVE_DATA_API_KEY;
+  if (!apiKey) {
     return send(res, 503, {
       error: "Market data is not configured yet.",
       setupRequired: true,
-      provider: "Finnhub"
+      provider: "Twelve Data"
     });
   }
 
@@ -29,37 +35,52 @@ export default async function handler(req, res) {
 
   try {
     const results = await Promise.all(symbols.map(async symbol => {
-      const url = new URL("https://finnhub.io/api/v1/quote");
-      url.searchParams.set("symbol", symbol);
-      url.searchParams.set("token", token);
-      const response = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
-      if (!response.ok) throw new Error("Provider request failed for " + symbol + " (HTTP " + response.status + ").");
+      const url = new URL("https://api.twelvedata.com/quote");
+      url.searchParams.set("symbol", PROVIDER_SYMBOLS[symbol] || symbol);
+      const response = await fetch(url, {
+        headers: { Accept: "application/json", Authorization: "apikey " + apiKey },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) throw new Error("Provider request failed (HTTP " + response.status + ").");
       const data = await response.json();
-      if (!Number.isFinite(data.c) || data.c <= 0 || !Number.isFinite(data.pc) || data.pc <= 0) return null;
+      if (data.status === "error" || data.code || data.message && !data.close) {
+        throw new Error("Twelve Data returned an API error.");
+      }
+
+      const current = numeric(data.close);
+      const previousClose = numeric(data.previous_close);
+      if (current === null || current <= 0 || previousClose === null || previousClose <= 0) return null;
+
       return {
         symbol,
-        current: data.c,
-        change: Number.isFinite(data.d) ? data.d : data.c - data.pc,
-        percentChange: Number.isFinite(data.dp) ? data.dp : ((data.c - data.pc) / data.pc) * 100,
-        high: Number.isFinite(data.h) ? data.h : null,
-        low: Number.isFinite(data.l) ? data.l : null,
-        open: Number.isFinite(data.o) ? data.o : null,
-        previousClose: data.pc,
-        providerTimestamp: Number.isFinite(data.t) ? data.t : null
+        current,
+        change: numeric(data.change) ?? current - previousClose,
+        percentChange: numeric(data.percent_change) ?? ((current - previousClose) / previousClose) * 100,
+        high: numeric(data.high),
+        low: numeric(data.low),
+        open: numeric(data.open),
+        previousClose,
+        providerTimestamp: numeric(data.timestamp),
+        quoteDateTime: typeof data.datetime === "string" ? data.datetime : null,
+        currency: typeof data.currency === "string" ? data.currency : "USD"
       };
     }));
+
     const quotes = results.filter(Boolean);
     const unavailable = symbols.filter((symbol, index) => !results[index]);
     return send(res, 200, {
-      provider: "Finnhub",
+      provider: "Twelve Data",
       currency: "USD",
       marketDataType: "provider_quote",
       quotes,
       unavailable,
       retrievedAt: new Date().toISOString(),
-      disclaimer: "Quote availability, delay and display rights depend on the provider plan and exchange licensing. Not investment advice."
+      disclaimer: "Quote availability, delay and public display rights depend on the provider plan and exchange licensing. Not investment advice."
     });
   } catch (error) {
-    return send(res, 502, { error: "The market-data provider could not return quotes. Check the API plan, key and rate limits." });
+    return send(res, 502, {
+      error: "Twelve Data could not return the requested quotes. Check the API key, plan permissions and request limits.",
+      provider: "Twelve Data"
+    });
   }
 }
