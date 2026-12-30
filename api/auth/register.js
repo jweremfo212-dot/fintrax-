@@ -1,4 +1,4 @@
-import { db, send, method, sameOrigin, normalizeEmail, passwordHash, randomCode, codeHash, sendVerificationEmail, rateLimit } from "./_lib.js";
+import { db, send, method, sameOrigin, normalizeEmail, passwordHash, randomCode, codeHash, sendVerificationEmail, rateLimit } from "../../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!method(req, res, "POST")) return;
