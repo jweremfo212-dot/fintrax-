@@ -65,10 +65,14 @@ async function serveStatic(req, res, pathname) {
 
 async function dispatch(req, res, pathname, url) {
   const authMatch = pathname.match(/^\/api\/auth\/([a-z-]+)\/?$/);
+  const emailMatch = pathname.match(/^\/api\/email\/([a-z-]+)\/?$/);
   let modulePath, query = Object.fromEntries(url.searchParams.entries());
   if (authMatch) {
     modulePath = "./api/auth/[action].js";
     query.action = authMatch[1];
+  } else if (emailMatch) {
+    modulePath = "./api/email.js";
+    query.action = emailMatch[1];
   } else {
     modulePath = apiHandlers[pathname.replace(/\/$/, "")];
   }
