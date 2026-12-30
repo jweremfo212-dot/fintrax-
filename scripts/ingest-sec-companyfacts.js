@@ -26,7 +26,8 @@ const specs = [
   { key: "total_liabilities", kind: "instant", tags: ["Liabilities"] },
   { key: "stockholders_equity", kind: "instant", tags: ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"] },
   { key: "operating_cash_flow", kind: "duration", tags: ["NetCashProvidedByUsedInOperatingActivities"] },
-  { key: "cash_and_cash_equivalents", kind: "instant", tags: ["CashAndCashEquivalentsAtCarryingValue"] }
+  { key: "cash_and_cash_equivalents", kind: "instant", tags: ["CashAndCashEquivalentsAtCarryingValue"] },
+  { key: "shares_outstanding", kind: "instant", unit: "shares", tags: ["EntityCommonStockSharesOutstanding"] }
 ];
 let runId;
 
@@ -60,7 +61,7 @@ async function fetchFacts(url) {
 function selectFact(facts, spec) {
   for (const tag of spec.tags) {
     const fact = facts[tag];
-    const units = fact?.units?.USD;
+    const units = fact?.units?.[spec.unit || "USD"];
     if (Array.isArray(units) && units.length) return { tag, units };
   }
   return null;
@@ -110,14 +111,14 @@ async function saveCompanyFacts(company, factsData) {
       ].join("|"));
       const result = await pool.query(
         `insert into private.intelligence_observations
-         (entity_id,metric_key,value_numeric,currency_code,period_start,period_end,as_of,published_at,
+         (entity_id,metric_key,value_numeric,currency_code,unit,period_start,period_end,as_of,published_at,
           source_key,source_url,evidence_class,confidence,methodology,raw_payload,content_hash)
-         values ($1,$2,$3,'USD',$4,$5,$6,$7,$8,$9,'primary',1,
+         values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,'primary',1,
           'SEC EDGAR CompanyFacts XBRL value, transcribed without restatement or adjustment. Annual and quarterly filing periods are retained separately.',
-          $10::jsonb,$11)
+          $12::jsonb,$13)
          on conflict (source_key,content_hash) where content_hash is not null do nothing`,
         [
-          entityId, "sec_" + spec.key, Number(item.val), item.start || null, item.end,
+          entityId, "sec_" + spec.key, Number(item.val), spec.unit === "shares" ? null : "USD", spec.unit || "USD", item.start || null, item.end,
           item.end + "T00:00:00Z", item.filed || null, sourceKey,
           "https://data.sec.gov/api/xbrl/companyfacts/CIK" + company.cik + ".json",
           JSON.stringify({
@@ -125,7 +126,7 @@ async function saveCompanyFacts(company, factsData) {
             tag: selected.tag, form: item.form, fiscalYear: item.fy || null,
             fiscalPeriod: item.fp || null, frame: item.frame || null,
             filed: item.filed || null, start: item.start || null, end: item.end,
-            value: item.val, unit: "USD"
+            value: item.val, unit: spec.unit || "USD"
           }),
           fingerprint
         ]
