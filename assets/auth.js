@@ -17,10 +17,10 @@ if(page==="register"||page==="login"||page==="verify"||page==="forgot"||page==="
         show(data.message);location.href="/verify.html?email="+encodeURIComponent($("email").value.trim());
       }else if(page==="login"){
         await request("/api/auth/login",{email:$("email").value,password:$("password").value});
-        location.href="/account.html";
+        location.href="/profile.html";
       }else if(page==="verify"){
         const data=await request("/api/auth/verify-email",{email:$("email").value,code:$("code").value});
-        if(data.user){show(data.message);location.href="/account.html";}else show(data.message||"Verified. Please sign in.");
+        if(data.user){show(data.message);location.href="/profile.html";}else show(data.message||"Verified. Please sign in.");
       }else if(page==="forgot"){
         const data=await request("/api/auth/forgot-password",{email:$("email").value});show(data.message);
       }else if(page==="reset"){
