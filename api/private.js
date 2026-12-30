@@ -1,12 +1,44 @@
 const PRIVATE_DATA = {
-  openai: { name: "OpenAI", sector: "Artificial intelligence", website: "https://openai.com/" },
-  databricks: { name: "Databricks", sector: "Enterprise software / AI", website: "https://www.databricks.com/" },
-  stripe: { name: "Stripe", sector: "Financial technology", website: "https://stripe.com/" },
+  openai: {
+    name: "OpenAI", sector: "Artificial intelligence", website: "https://openai.com/",
+    financials: [
+      { metric: "Revenue run-rate", value: "$2 billion", unit: "per month", period: "Company statement, March 31, 2026", publicationDate: "2026-03-31", classification: "company_reported_operating_metric", sourceUrl: "https://openai.com/index/accelerating-the-next-phase-ai/", sourceLabel: "OpenAI" }
+    ],
+    fundingRounds: [
+      { date: "2026-03-31", round: "Funding round", amount: "$122 billion committed capital", valuation: "$852 billion post-money", sourceUrl: "https://openai.com/index/accelerating-the-next-phase-ai/", sourceLabel: "OpenAI" }
+    ],
+    valuation: { metric: "Post-money valuation", value: "$852 billion", unit: "USD", period: "March 31, 2026 funding round", publicationDate: "2026-03-31", classification: "company_reported_transaction_valuation", sourceUrl: "https://openai.com/index/accelerating-the-next-phase-ai/", sourceLabel: "OpenAI" }
+  },
+  databricks: {
+    name: "Databricks", sector: "Enterprise software / AI", website: "https://www.databricks.com/",
+    financials: [
+      { metric: "Revenue run-rate", value: "$8 billion", unit: "annualized USD", period: "Q3 2026 company announcement", publicationDate: "2026-12-16", classification: "company_reported_operating_metric", sourceUrl: "https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year", sourceLabel: "Databricks" },
+      { metric: "Year-over-year growth", value: ">70%", unit: "growth rate", period: "Q3 2026 company announcement", publicationDate: "2026-12-16", classification: "company_reported_operating_metric", sourceUrl: "https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year", sourceLabel: "Databricks" }
+    ],
+    fundingRounds: [
+      { date: "2026-12-16", round: "Strategic funding", amount: "$4 billion", valuation: "$236 billion", sourceUrl: "https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year", sourceLabel: "Databricks" }
+    ],
+    valuation: { metric: "Funding-round valuation", value: "$236 billion", unit: "USD post-money (company-announced)", period: "December 16, 2026 strategic funding", publicationDate: "2026-12-16", classification: "company_reported_transaction_valuation", sourceUrl: "https://www.databricks.com/company/newsroom/press-releases/databricks-surpasses-8-billion-revenue-run-rate-growing-70-year", sourceLabel: "Databricks" }
+  },
+  stripe: {
+    name: "Stripe", sector: "Financial technology", website: "https://stripe.com/",
+    financials: [
+      { metric: "Total payment volume", value: "$1.9 trillion", unit: "USD processed on Stripe", period: "FY2025", publicationDate: "2026-02-24", classification: "company_reported_operating_metric_not_revenue", sourceUrl: "https://stripe.com/newsroom/news/stripe-2025-update", sourceLabel: "Stripe" },
+      { metric: "Payment volume growth", value: "34%", unit: "year over year", period: "FY2025", publicationDate: "2026-02-24", classification: "company_reported_operating_metric", sourceUrl: "https://stripe.com/newsroom/news/stripe-2025-update", sourceLabel: "Stripe" }
+    ],
+    valuation: { metric: "Tender-offer valuation", value: "$159 billion", unit: "USD", period: "February 24, 2026 employee tender offer", publicationDate: "2026-02-24", classification: "company_reported_transaction_valuation", sourceUrl: "https://stripe.com/newsroom/news/stripe-2025-update", sourceLabel: "Stripe" }
+  },
   bytedance: { name: "ByteDance", sector: "Internet / technology", website: "https://www.bytedance.com/" },
   revolut: { name: "Revolut", sector: "Financial technology", website: "https://www.revolut.com/" },
   canva: { name: "Canva", sector: "Design software", website: "https://www.canva.com/" },
   perplexity: { name: "Perplexity", sector: "Artificial intelligence", website: "https://www.perplexity.ai/" },
-  "mistral-ai": { name: "Mistral AI", sector: "Artificial intelligence", website: "https://mistral.ai/" },
+  "mistral-ai": {
+    name: "Mistral AI", sector: "Artificial intelligence", website: "https://mistral.ai/",
+    fundingRounds: [
+      { date: "2026-09-08", round: "Series D", amount: "€3 billion", valuation: "More than €21 billion post-money", sourceUrl: "https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/", sourceLabel: "Mistral AI" }
+    ],
+    valuation: { metric: "Post-money valuation", value: "More than €21 billion", unit: "EUR", period: "September 8, 2026 Series D", publicationDate: "2026-09-08", classification: "company_reported_transaction_valuation", sourceUrl: "https://mistral.ai/news/mistral-makes-sovereign-open-weight-ai-to-frontier/", sourceLabel: "Mistral AI" }
+  },
   anduril: { name: "Anduril Industries", sector: "Defense technology", website: "https://www.anduril.com/" },
   plaid: { name: "Plaid", sector: "Financial technology", website: "https://plaid.com/" },
   discord: { name: "Discord", sector: "Communications software", website: "https://discord.com/" },
@@ -43,13 +75,13 @@ export default function handler(req, res) {
   // publication date, source URL and evidence classification.
   return send(res, 200, {
     company: { slug, ...company, listingStatus: "private" },
-    financials: [],
-    fundingRounds: [],
-    valuation: null,
+    financials: company.financials || [],
+    fundingRounds: company.fundingRounds || [],
+    valuation: company.valuation || null,
     coverage: {
-      financialStatements: "not_yet_verified",
-      fundingHistory: "not_yet_verified",
-      valuation: "not_yet_verified"
+      financialStatements: (company.financials || []).length ? "reported_operating_metrics" : "not_yet_verified",
+      fundingHistory: (company.fundingRounds || []).length ? "reported_rounds" : "not_yet_verified",
+      valuation: company.valuation ? "reported_transaction_valuation" : "not_yet_verified"
     },
     methodology: {
       rule: "A value is displayed only when a traceable source, publication date, reporting period and unit are recorded.",
