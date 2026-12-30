@@ -3,68 +3,121 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="FINTRAX company intelligence — explore SEC-reported company fundamentals.">
+  <meta name="description" content="FINTRAX company intelligence — historical SEC-reported financial statements and fundamentals.">
   <title>Company Intelligence — FINTRAX</title>
   <style>
-    :root{color-scheme:dark;--bg:#080e18;--surface:#101a29;--line:#24344a;--text:#edf3fc;--muted:#91a2ba;--accent:#54d6a0;--warn:#e4bd72}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
-    a{color:var(--accent);text-decoration:none}.shell{max-width:1050px;margin:auto;padding:28px 20px 50px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
-    .brand{font-size:23px;font-weight:850;letter-spacing:2px}.brand span{color:var(--accent)}.back{font-size:12px;color:var(--muted)}
-    .eyebrow{margin-top:30px;color:var(--muted);font-size:10px;letter-spacing:1.6px;font-weight:700}
-    h1{font-size:clamp(26px,5vw,38px);margin:7px 0}.lead{color:var(--muted);margin:0 0 22px}
-    form{display:flex;gap:9px;max-width:560px}.input{flex:1;min-width:0;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
-    button{padding:0 18px;border:0;border-radius:9px;background:var(--accent);color:#07140e;font-weight:800;cursor:pointer}
-    .status{margin:16px 0;color:var(--muted);font-size:12px;min-height:20px}.profile{display:none;margin-top:22px}
-    .company{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
-    .company h2{margin:0;font-size:23px}.meta{margin-top:5px;color:var(--muted);font-size:11px}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}
-    .metric{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:11px;min-width:0}
-    .metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;margin-top:7px;font-size:19px;overflow-wrap:anywhere}
-    .metric small{color:var(--muted);font-size:10px}.section{margin-top:25px}.section h3{font-size:15px;margin:0 0 10px}
-    .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
-    table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:11px}th{color:var(--muted);font-size:9px;letter-spacing:.8px}
-    tr:last-child td{border:0}.notice{margin-top:22px;padding:13px;border:1px solid #5a4b2c;border-radius:9px;background:#211b11;color:#dfc58f;font-size:10px}
-    .source{margin-top:13px;color:var(--muted);font-size:10px}.error{color:#ff9aa5}
-    @media(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:20px 14px 35px}form{gap:7px}button{padding:0 13px}}
+    :root{color-scheme:dark;--bg:#080e18;--panel:#101a29;--panel2:#142236;--line:#263950;--text:#edf4ff;--muted:#91a4bd;--accent:#5be0ad;--blue:#83b9ff;--amber:#e8c27b;--red:#ff9caa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -10%,#17304b 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}
+    a{color:var(--accent);text-decoration:none}.shell{max-width:1180px;margin:auto;padding:24px 24px 60px}
+    header{height:54px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:32px}
+    .brand{font-size:22px;font-weight:900;letter-spacing:2px;color:var(--text)}.brand span{color:var(--accent)}.back{color:var(--muted);font-size:12px}
+    .eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--accent);font-weight:800}
+    h1{font-size:clamp(27px,4vw,39px);letter-spacing:-1.2px;line-height:1.12;margin:9px 0}.lead{color:var(--muted);max-width:700px;margin:0}
+    .searchbar{display:flex;gap:9px;max-width:570px;margin-top:22px}.input{flex:1;min-width:0;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:#0e1928;color:var(--text);font:inherit;outline:none}.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5be0ad20}
+    button{font:inherit;cursor:pointer}.searchbtn{padding:0 20px;border:0;border-radius:10px;background:var(--accent);color:#06150f;font-weight:850}
+    .status{min-height:22px;margin:13px 0 16px;color:var(--muted);font-size:12px}.status.error{color:var(--red)}
+    .profile{display:none}.companyhead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:21px 22px;background:linear-gradient(120deg,#14263a,#101a29 70%);border:1px solid var(--line);border-radius:15px}
+    .companyhead h2{font-size:25px;line-height:1.2;margin:0 0 6px}.companymeta{color:var(--muted);font-size:11px}.sourcepill{white-space:nowrap;border:1px solid #2e725e;background:#102b25;color:var(--accent);border-radius:30px;padding:6px 10px;font-size:10px;font-weight:800}
+    .sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 12px}.sectionhead h3{font-size:16px;margin:0}.sectionhead p{font-size:11px;color:var(--muted);margin:3px 0 0}
+    .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{min-width:0;padding:16px 17px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.metric label{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;font-size:clamp(18px,2vw,23px);letter-spacing:-.5px;margin:8px 0 3px;overflow-wrap:anywhere}.metric small{font-size:10px;color:var(--muted)}
+    .statements{margin-top:29px;border:1px solid var(--line);border-radius:15px;background:var(--panel);overflow:hidden}.statementtop{padding:18px 19px 0}.statementtop h3{margin:0;font-size:16px}.statementtop p{margin:4px 0 15px;color:var(--muted);font-size:11px}
+    .tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}.tab{padding:12px 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:12px;font-weight:750;white-space:nowrap}.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+    .tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:13px 15px;border-bottom:1px solid #223248;text-align:right;white-space:nowrap;font-size:12px}th{background:#0e1826;color:var(--muted);font-size:10px;letter-spacing:.7px;font-weight:750}th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);min-width:220px}th:first-child{background:#0e1826}td:first-child{font-weight:650;color:#dbe7f6}tbody tr:hover td{background:#16263a}tbody tr:hover td:first-child{background:#192b40}tbody tr:last-child td{border-bottom:0}.missing{color:#71849d}.value{font-variant-numeric:tabular-nums}
+    .tablefoot{padding:12px 17px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}
+    .notice{margin-top:18px;padding:15px 17px;border:1px solid #65512d;border-radius:11px;background:#211b12;color:#ddc797;font-size:11px}.notice strong{color:#f0d49a}
+    .foot{margin-top:17px;color:var(--muted);font-size:10px;line-height:1.7}.empty{padding:25px;color:var(--muted);font-size:12px;text-align:center}
+    @media(max-width:800px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:560px){.shell{padding:16px 13px 40px}header{margin-bottom:25px}.companyhead{padding:17px;display:block}.sourcepill{display:inline-block;margin-top:12px}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:18px}.sectionhead{align-items:flex-start;flex-direction:column}.searchbar{gap:7px}.searchbtn{padding:0 13px}}
   </style>
 </head>
-<body><main class="shell">
-  <header><a class="brand" href="/">FIN<span>TRAX</span></a><a class="back" href="/">← Dashboard</a></header>
-  <div class="eyebrow">RESEARCH / COMPANY INTELLIGENCE</div>
-  <h1>Understand the business behind the ticker.</h1>
-  <p class="lead">Explore reported financial statements and calculated fundamentals for US-listed companies.</p>
-  <form id="lookup"><input class="input" id="symbol" maxlength="10" autocomplete="off" placeholder="Enter ticker, e.g. AAPL" aria-label="Stock ticker" required><button type="submit">Research</button></form>
-  <div class="status" id="status" role="status">Search a ticker to retrieve its SEC-reported company facts.</div>
-  <section class="profile" id="profile" aria-live="polite">
-    <div class="company"><h2 id="company-name"></h2><div class="meta" id="company-meta"></div></div>
-    <div class="section"><h3>Profitability and returns</h3><div class="grid" id="ratios"></div></div>
-    <div class="section"><h3>Reported financial facts</h3><div class="tablebox"><table><thead><tr><th>METRIC</th><th>VALUE</th><th>PERIOD END</th><th>SEC TAG</th></tr></thead><tbody id="facts"></tbody></table></div></div>
-    <div class="source" id="source"></div>
+<body>
+<main class="shell">
+  <header><a class="brand" href="/">FIN<span>TRAX</span></a><a class="back" href="/">← Back to dashboard</a></header>
+  <section>
+    <div class="eyebrow">RESEARCH WORKSPACE / COMPANY INTELLIGENCE</div>
+    <h1>See the business behind the ticker.</h1>
+    <p class="lead">Explore company fundamentals through historical financial statements sourced from SEC EDGAR. Compare performance across reporting periods — not just a single headline number.</p>
+    <form class="searchbar" id="lookup"><input class="input" id="symbol" maxlength="10" autocomplete="off" placeholder="Search a US ticker — e.g. AAPL or MSFT" aria-label="US stock ticker" required><button class="searchbtn" type="submit">Analyse company</button></form>
+    <div class="status" id="status" role="status" aria-live="polite">Enter a ticker to load its reported financial statements.</div>
   </section>
-  <div class="notice"><strong>Data interpretation:</strong> These are reported accounting facts, not live prices. SEC company facts can use different accounting tags across issuers, so missing values are shown as unavailable rather than estimated. Ratios are calculated from the reported values shown and are not investment recommendations.</div>
+
+  <section class="profile" id="profile" aria-live="polite">
+    <div class="companyhead"><div><h2 id="company-name"></h2><div class="companymeta" id="company-meta"></div></div><span class="sourcepill">SEC EDGAR · REPORTED DATA</span></div>
+
+    <div class="sectionhead"><div><h3>Key financial indicators</h3><p>Calculated from the latest available reported periods.</p></div></div>
+    <div class="metrics" id="metrics"></div>
+
+    <section class="statements" aria-label="Historical financial statements">
+      <div class="statementtop"><h3>Financial statements</h3><p>Annual reported figures · USD · up to five available fiscal periods</p></div>
+      <div class="tabs" role="tablist" aria-label="Financial statement type">
+        <button class="tab" id="tab-income" role="tab" aria-selected="true" aria-controls="statement-panel">Income statement</button>
+        <button class="tab" id="tab-balance" role="tab" aria-selected="false" aria-controls="statement-panel">Balance sheet</button>
+        <button class="tab" id="tab-cash" role="tab" aria-selected="false" aria-controls="statement-panel">Cash flow</button>
+      </div>
+      <div id="statement-panel" role="tabpanel" aria-labelledby="tab-income">
+        <div class="tablewrap"><table><thead id="table-head"></thead><tbody id="table-body"></tbody></table></div>
+      </div>
+      <div class="tablefoot" id="period-note">Fiscal year-end dates are shown in the column headings. Missing facts remain blank rather than being estimated.</div>
+    </section>
+
+    <div class="notice"><strong>How to read this:</strong> Statement figures are reported accounting facts, not forecasts. FINTRAX currently selects annual filing observations by period end and prefers 10-K / 20-F / 40-F records. Accounting tags vary by company, so some rows may be unavailable. Ratios are simplified calculations and may not match adjusted or average-balance ratios used by analysts.</div>
+    <div class="foot" id="source-note"></div>
+  </section>
 </main>
 <script>
 const form=document.getElementById("lookup"),statusEl=document.getElementById("status"),profile=document.getElementById("profile");
-const money=v=>v==null?"Unavailable":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:2}).format(v);
-const pct=v=>v==null?"Unavailable":(v*100).toFixed(2)+"%";
-function factRow(label,item){return "<tr><td>"+label+"</td><td>"+(item?money(item.value):"Unavailable")+"</td><td>"+(item?item.end:"—")+"</td><td>"+(item?item.tag:"—")+"</td></tr>"}
+const statementSets={income:"income",balance:"balance",cash:"cashFlow"};
+let currentData=null,currentStatement="income";
+const formatMoney=value=>{if(value==null||!Number.isFinite(Number(value)))return "—";const n=Number(value),abs=Math.abs(n);if(abs>=1e12)return (n/1e12).toFixed(2)+"T";if(abs>=1e9)return (n/1e9).toFixed(2)+"B";if(abs>=1e6)return (n/1e6).toFixed(1)+"M";return new Intl.NumberFormat("en-US",{maximumFractionDigits:0}).format(n)};
+const formatPct=value=>value==null||!Number.isFinite(Number(value))?"Unavailable":(Number(value)*100).toFixed(2)+"%";
+function renderMetrics(data){
+ const items=[
+  ["Revenue",data.annual.revenue?.value,"Latest annual revenue"],
+  ["Net income",data.annual.netIncome?.value,"Latest annual net income"],
+  ["Net profit margin",formatPct(data.ratios.netProfitMargin),"Net income ÷ revenue"],
+  ["Operating margin",formatPct(data.ratios.operatingMargin),"Operating income ÷ revenue"],
+  ["Total assets",data.balance.assets?.value,"Latest reported balance sheet"],
+  ["Total liabilities",data.balance.liabilities?.value,"Latest reported balance sheet"],
+  ["Return on equity",formatPct(data.ratios.returnOnEquity),"Net income ÷ latest equity"],
+  ["Long-term debt / equity",formatPct(data.ratios.longTermDebtToEquity),"Long-term debt ÷ equity"]
+ ];
+ document.getElementById("metrics").innerHTML=items.map(([label,value,detail])=>'<article class="metric"><label>'+label+'</label><strong>'+((typeof value==="string")?value:(value==null?"Unavailable":"$"+formatMoney(value)))+'</strong><small>'+detail+'</small></article>').join("");
+}
+function renderStatement(key){
+ currentStatement=key;
+ const rows=currentData.statements[statementSets[key]]||[];
+ const years=[...new Set(rows.flatMap(row=>(row.values||[]).map(v=>v.end)))].sort((a,b)=>b.localeCompare(a)).slice(0,5);
+ const thead=document.getElementById("table-head"),tbody=document.getElementById("table-body");
+ thead.innerHTML="<tr><th>FINANCIAL LINE ITEM</th>"+years.map(year=>"<th>"+year+"</th>").join("")+"</tr>";
+ if(!rows.length||!years.length){tbody.innerHTML='<tr><td colspan="'+(years.length+1)+'" class="empty">No annual statement facts were returned for this company.</td></tr>';return}
+ tbody.innerHTML=rows.map(row=>{
+  const byEnd=new Map((row.values||[]).map(v=>[v.end,v.value]));
+  return "<tr><td>"+row.label+"</td>"+years.map(year=>byEnd.has(year)?'<td class="value">$'+formatMoney(byEnd.get(year))+'</td>':'<td class="missing">—</td>').join("")+"</tr>";
+ }).join("");
+ const tabId=key==="cash"?"tab-cash":"tab-"+key;
+ document.querySelectorAll(".tab").forEach(tab=>tab.setAttribute("aria-selected",String(tab.id===tabId)));
+ document.getElementById("statement-panel").setAttribute("aria-labelledby",tabId);
+ document.getElementById("period-note").textContent="Fiscal period end dates are shown above. Values are shown in USD as reported by the SEC; blank cells indicate that a matching annual fact was not available.";
+}
+document.getElementById("tab-income").addEventListener("click",()=>renderStatement("income"));
+document.getElementById("tab-balance").addEventListener("click",()=>renderStatement("balance"));
+document.getElementById("tab-cash").addEventListener("click",()=>renderStatement("cash"));
 form.addEventListener("submit",async event=>{
  event.preventDefault();const symbol=document.getElementById("symbol").value.trim().toUpperCase();
- statusEl.className="status";statusEl.textContent="Retrieving SEC company facts…";profile.style.display="none";
+ statusEl.className="status";statusEl.textContent="Loading company profile and historical SEC filings…";profile.style.display="none";
  try{
   const response=await fetch("/api/company?symbol="+encodeURIComponent(symbol));const data=await response.json();
   if(!response.ok)throw new Error(data.error||"Company lookup failed.");
+  currentData=data;
   document.getElementById("company-name").textContent=data.company.name;
-  document.getElementById("company-meta").textContent=data.company.ticker+" · CIK "+data.company.cik+" · Source: "+data.company.source;
-  const ratios=[["Net profit margin",data.ratios.netProfitMargin],["Operating margin",data.ratios.operatingMargin],["Return on equity",data.ratios.returnOnEquity],["Long-term debt / equity",data.ratios.longTermDebtToEquity]];
-  document.getElementById("ratios").innerHTML=ratios.map(([label,value])=>'<div class="metric"><label>'+label+'</label><strong>'+pct(value)+'</strong><small>Calculated from reported facts</small></div>').join("");
-  const all=[["Revenue",data.annual.revenue],["Net income",data.annual.netIncome],["Operating income",data.annual.operatingIncome],["Total assets",data.balance.assets],["Total liabilities",data.balance.liabilities],["Stockholders’ equity",data.balance.equity],["Long-term debt",data.balance.longTermDebt]];
-  document.getElementById("facts").innerHTML=all.map(([label,item])=>factRow(label,item)).join("");
-  document.getElementById("source").textContent=data.methodology+" Retrieved "+new Date(data.retrievedAt).toLocaleString()+".";
-  profile.style.display="block";statusEl.textContent="Company facts loaded.";
+  document.getElementById("company-meta").textContent=data.company.ticker+"  ·  CIK "+data.company.cik+"  ·  Latest filing data retrieved "+new Date(data.retrievedAt).toLocaleString();
+  renderMetrics(data);renderStatement("income");
+  document.getElementById("source-note").textContent=data.methodology+" Source: SEC EDGAR Company Facts. Retrieved "+new Date(data.retrievedAt).toLocaleString()+".";
+  profile.style.display="block";statusEl.textContent="Financial statements loaded for "+data.company.ticker+".";
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
 });
 const initialSymbol=new URLSearchParams(window.location.search).get("symbol");
-if(initialSymbol){document.getElementById("symbol").value=initialSymbol;form.requestSubmit();}
-</script></body></html>
+if(initialSymbol){document.getElementById("symbol").value=initialSymbol;form.requestSubmit()}
+</script>
+</body>
+</html>
