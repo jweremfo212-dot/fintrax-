@@ -12,6 +12,7 @@
     .eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--accent);font-weight:800}h1{font-size:clamp(30px,5vw,44px);line-height:1.12;letter-spacing:-1.3px;margin:10px 0}.lead{color:var(--muted);max-width:700px}
     .head{margin-top:25px;padding:24px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#14263a,#101a29 75%)}.status{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #755d35;background:#2b2316;color:var(--amber);border-radius:30px;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.7px}.head h2{font-size:26px;margin:13px 0 4px}.meta{color:var(--muted);font-size:12px}.description{max-width:720px;color:#d6e2f2;margin-top:15px}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:18px}.card{padding:19px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.card h3{font-size:14px;margin:0 0 8px}.card p{color:var(--muted);font-size:12px;margin:0}.value{font-size:19px;font-weight:800;margin-top:9px}.notice{margin-top:17px;padding:16px 18px;border:1px solid #65512d;border-radius:12px;background:#211b12;color:#ddc797;font-size:11px}.notice strong{color:#f0d49a}.foot{margin-top:20px;color:var(--muted);font-size:11px}.error{padding:24px;border:1px solid #6b3945;border-radius:12px;color:#ffb3bd;background:#24131a}
+    .data-section{margin-top:18px;padding:20px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}.data-section h3{margin:0 0 5px;font-size:15px}.section-note{margin:0 0 14px;color:var(--muted);font-size:11px}.data-empty{padding:14px;border:1px dashed #40536b;border-radius:10px;color:var(--muted);font-size:12px;background:#0c1624}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:11px 12px;border-bottom:1px solid #263950;text-align:left;font-size:11px}.data-table th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.6px}.data-table-wrap{overflow-x:auto}.source-link{font-size:11px}.loading{color:var(--muted);font-size:12px;padding:15px 0}
     @media(max-width:600px){.shell{padding:16px 13px 40px}.grid{grid-template-columns:1fr}.head{padding:18px}}
   </style>
 </head>
@@ -26,7 +27,7 @@
 </main>
 <script>
 const companies={
-  openai:{name:"OpenAI",sector:"Artificial intelligence",description:"AI research and deployment company developing and deploying advanced AI systems, including ChatGPT and the GPT model family.",source:"https://openai.com/",sourceLabel:"OpenAI"},
+  openai:{name:"OpenAI",sector:"Artificial intelligence",description:"AI research and deployment company developing advanced AI systems, including ChatGPT and the GPT model family.",source:"https://openai.com/",sourceLabel:"OpenAI"},
   databricks:{name:"Databricks",sector:"Enterprise software / AI",description:"Data and AI platform company providing infrastructure for data engineering, analytics and machine learning.",source:"https://www.databricks.com/",sourceLabel:"Databricks"},
   stripe:{name:"Stripe",sector:"Financial technology",description:"Financial technology company building payments and financial infrastructure for internet businesses.",source:"https://stripe.com/",sourceLabel:"Stripe"},
   bytedance:{name:"ByteDance",sector:"Internet / technology",description:"Technology company operating digital content, social media and enterprise software products.",source:"https://www.bytedance.com/",sourceLabel:"ByteDance"},
@@ -47,14 +48,40 @@ const companies={
 const slug=new URLSearchParams(location.search).get("company");
 const company=companies[slug];
 const root=document.getElementById("profile");
+const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+function empty(message){return '<div class="data-empty">'+esc(message)+'</div>';}
+function renderFinancials(items){
+  if(!items?.length)return empty("No financial metric has been verified and entered into FINTRAX for this company yet. This is a coverage gap, not proof that the company has never disclosed financial information.");
+  return '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Metric</th><th>Value</th><th>Period</th><th>Source</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+esc(x.metric)+'</td><td>'+esc(x.value)+' '+esc(x.unit)+'</td><td>'+esc(x.period||"Not stated")+'</td><td><a class="source-link" href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(x.sourceLabel||"Source")+' ↗</a></td></tr>').join("")+'</tbody></table></div>';
+}
+function renderFunding(items){
+  if(!items?.length)return empty("No funding round has been independently source-checked and recorded in the FINTRAX dataset yet.");
+  return '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Round</th><th>Amount</th><th>Reported valuation</th><th>Source</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.round||"Not stated")+'</td><td>'+esc(x.amount||"Not disclosed")+'</td><td>'+esc(x.valuation||"Not disclosed")+'</td><td><a class="source-link" href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(x.sourceLabel||"Source")+' ↗</a></td></tr>').join("")+'</tbody></table></div>';
+}
+async function loadPrivateData(){
+  const coverage=document.getElementById("coverage");
+  try{
+    const response=await fetch("/api/private?company="+encodeURIComponent(slug));
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Private-company data could not be loaded.");
+    const states=Object.values(data.coverage||{});
+    const verified=states.filter(x=>x==="verified").length;
+    coverage.innerHTML='<div class="data-section"><h3>Research coverage</h3><p class="section-note">FINTRAX verification status · Retrieved '+esc(new Date(data.retrievedAt).toLocaleString())+'</p><div class="grid"><article class="card"><h3>Financial statements</h3><div class="value">'+(data.coverage.financialStatements==="verified"?"Verified records":"Not yet verified")+'</div><p>Company-reported or filing-based financial data.</p></article><article class="card"><h3>Funding history</h3><div class="value">'+(data.coverage.fundingHistory==="verified"?"Verified records":"Not yet verified")+'</div><p>Source-backed funding rounds and investors.</p></article><article class="card"><h3>Private valuation</h3><div class="value">'+(data.valuation?"Reported figure available":"Not yet verified")+'</div><p>Round valuation is not public market capitalisation.</p></article><article class="card"><h3>Evidence standard</h3><div class="value">Source required</div><p>Every figure needs a source, date, period and unit.</p></article></div></div>'+
+    '<div class="data-section"><h3>Financial information</h3><p class="section-note">Reported operating metrics only. Figures are not inferred from company size or funding.</p>'+renderFinancials(data.financials)+'</div>'+
+    '<div class="data-section"><h3>Funding history</h3><p class="section-note">Funding amounts and valuations are reported private-market events, not continuously traded prices.</p>'+renderFunding(data.fundingRounds)+'</div>'+
+    '<div class="data-section"><h3>Valuation</h3><p class="section-note">A reported financing valuation is specific to its transaction date and terms.</p>'+(data.valuation?renderFinancials([data.valuation]):empty("No sourced valuation record is available in FINTRAX yet."))+'</div>'+
+    '<div class="notice"><strong>Methodology:</strong> '+esc(data.methodology.rule)+' '+esc(data.methodology.valuation)+' '+esc(data.methodology.missingData)+'</div>';
+  }catch(error){coverage.innerHTML='<div class="error">'+esc(error.message)+'</div>';}
+}
 if(!company){root.innerHTML='<div class="error">This private-company profile is not in the current FINTRAX directory. <a href="/company.html">Return to company search</a>.</div>';}
 else{
-  root.innerHTML='<section class="head"><span class="status">● Private company · Not exchange-listed</span><h2>'+company.name+'</h2><div class="meta">'+company.sector+' · No public ticker</div><p class="description">'+company.description+'</p></section>'+
+  root.innerHTML='<section class="head"><span class="status">● Private company · Not exchange-listed</span><h2>'+esc(company.name)+'</h2><div class="meta">'+esc(company.sector)+' · No public ticker</div><p class="description">'+esc(company.description)+'</p></section>'+
   '<section class="grid"><article class="card"><h3>Listing status</h3><div class="value">Private</div><p>Shares are not listed on a public stock exchange. No public ticker or exchange quote is available.</p></article>'+
-  '<article class="card"><h3>Public market data</h3><div class="value">Not applicable</div><p>FINTRAX will not display a fabricated stock price, daily change, market capitalisation or public-market valuation.</p></article>'+
-  '<article class="card"><h3>Financial statements</h3><div class="value">Not publicly filed as a listed issuer</div><p>Private-company financial statements may not be publicly available. Any figures added here must have a clearly identified source and reporting date.</p></article>'+
-  '<article class="card"><h3>Company source</h3><div class="value"><a href="'+company.source+'" target="_blank" rel="noopener noreferrer">'+company.sourceLabel+' ↗</a></div><p>Official company website. This is a company profile source, not an independent financial audit.</p></article></section>'+
-  '<div class="notice"><strong>Data integrity:</strong> Private-company funding amounts, investor lists and valuation estimates will only appear when FINTRAX has a traceable source and date. Secondary-market estimates will be labelled as estimates, never presented as public stock prices.</div>';
+  '<article class="card"><h3>Public market data</h3><div class="value">Not applicable</div><p>FINTRAX will not display a fabricated stock price, daily change or public market capitalisation.</p></article>'+
+  '<article class="card"><h3>Company source</h3><div class="value"><a href="'+esc(company.source)+'" target="_blank" rel="noopener noreferrer">'+esc(company.sourceLabel)+' ↗</a></div><p>Official company website. This is a company profile source, not an independent financial audit.</p></article>'+
+  '<article class="card"><h3>Research status</h3><div class="value">Evidence-led</div><p>Financial figures appear only after their sources and reporting periods are recorded.</p></article></section>'+
+  '<div id="coverage"><div class="loading">Loading private-company research coverage…</div></div>';
+  loadPrivateData();
 }
 </script>
 </body>
