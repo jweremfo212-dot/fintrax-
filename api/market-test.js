@@ -1,6 +1,6 @@
 const ALLOWED_SYMBOLS = new Set(["AAPL","NVDA","MSFT","AMZN"]);
 const PROVIDER_SYMBOLS = {};
-function send(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("Pragma","no-cache");res.setHeader("Vary","Authorization");res.end(JSON.stringify(body));}
+function send(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("Pragma","no-cache");res.setHeader("Vary","x-fintrax-test-token");res.end(JSON.stringify(body));}
 function numeric(value){const n=Number(value);return Number.isFinite(n)?n:null;}
 function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
 export default async function handler(req,res){
