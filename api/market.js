@@ -1,4 +1,4 @@
-const ALLOWED_SYMBOLS = new Set(["AAPL", "NVDA", "MSFT", "AMZN", "GOOGL", "META", "TSLA", "BRK-B", "AVGO", "JPM", "WMT", "LLY"]);
+const SYMBOL_PATTERN = /^[A-Z0-9.-]{1,12}$/;
 const PROVIDER_SYMBOLS = { "BRK-B": "BRK.B" };
 
 function send(res, status, body) {
@@ -38,8 +38,8 @@ export default async function handler(req, res) {
 
   const requested = String(req.query.symbols || "AAPL,NVDA,MSFT,AMZN")
     .split(",").map(value => value.trim().toUpperCase()).filter(Boolean);
-  const symbols = [...new Set(requested)].filter(symbol => ALLOWED_SYMBOLS.has(symbol)).slice(0, 8);
-  if (!symbols.length) return send(res, 400, { error: "No supported US stock symbols were supplied." });
+  const symbols = [...new Set(requested)].filter(symbol => SYMBOL_PATTERN.test(symbol)).slice(0, 8);
+  if (!symbols.length) return send(res, 400, { error: "No valid ticker symbols were supplied." });
 
   try {
     const results = await Promise.all(symbols.map(async symbol => {
