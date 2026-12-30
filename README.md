@@ -2,13 +2,14 @@
 
 **A financial intelligence platform for monitoring US stock markets, analysing company financials, comparing equities, and tracking investment portfolios.**
 
-FINTRAX is an early-stage financial research project. Its company research workflow retrieves SEC-reported company facts. A protected Twelve Data quote-testing endpoint is implemented for user-selected stock tickers; public quote display remains disabled pending confirmation of the required commercial data rights. Portfolio accounts and brokerage connections are not implemented.
+FINTRAX is an early-stage financial research project. Its company research workflow retrieves SEC-reported company facts. A protected private Twelve Data quote workspace is implemented for personal use. Public quote display remains disabled. Portfolio accounts and brokerage connections are not implemented.
 
 ## Current implementation
 
 - Responsive financial dashboard; public market figures remain non-live placeholders and are labelled as such
-- Protected private market-testing page with server-side Twelve Data quote retrieval for up to eight user-selected stock tickers per request, refreshed every 15 minutes
-- Public quote API supports provider-supported ticker symbols but returns no public quotes unless `FINTRAX_MARKET_DATA_PUBLIC_DISPLAY=true` is set after licensing approval
+- Protected private market workspace with server-side Twelve Data quote retrieval for up to eight user-selected stock tickers per request, refreshed every 15 minutes
+- Private quote endpoint requires the `FINTRAX_MARKET_TEST_TOKEN` header and keeps the provider API key server-side
+- Public quote API remains disabled unless `FINTRAX_MARKET_DATA_PUBLIC_DISPLAY=true` is deliberately configured after the required commercial rights are confirmed
 - Dedicated company intelligence page at `/company.html`
 - Server-side Vercel function at `/api/company` that resolves US tickers and retrieves company facts from SEC EDGAR
 - Historical annual income statement, balance sheet, and cash-flow line items (up to five available periods, where reported facts are available)
@@ -27,17 +28,19 @@ The company lookup uses public SEC EDGAR company data and does not require a mar
 - The statement view displays USD values for up to five available annual periods. It does not yet reconstruct a complete GAAP statement or guarantee identical line-item coverage across issuers.
 - SEC tags and reporting practices differ between companies. Some values may be unavailable, and tag mapping requires continued validation.
 - Current ratio calculations are deliberately labelled as simplified. Return on equity currently uses the latest reported equity balance, not average equity across the year.
-- The private market-testing workspace retrieves current quote responses from Twelve Data. The dashboard does not yet display public live quotes.
+- The private market workspace retrieves current quote responses from Twelve Data. The public dashboard does not display live quotes.
+- Twelve Data's individual Basic plan is intended for personal/internal use and permits a dashboard that only the account holder sees. It includes real-time US equities, subject to the provider's feed coverage, exchange entitlements and usage limits. Its current Basic allowance is 8 API credits per minute and 800 per day; the private workspace's eight-symbol refresh is therefore intentionally conservative at 15-minute intervals.
 - Twelve Data's published US coverage description distinguishes venue-sampled real-time quotes (about 5% of US trading volume) from consolidated full-market real-time data (100%, subject to a separate dataset/licence). Quote availability and latency depend on the subscription and exchange entitlements.
-- The current Twelve Data indices product page indicates index data is not yet available. Dow Jones, Nasdaq Composite and S&P 500 quotes therefore require a separate licensed index-data source.
-- Twelve Data's published terms distinguish internal-use plans from external display plans; public display requires an eligible business plan and redistribution requires separate authorisation. Do not enable public quote display until the applicable plan and exchange rights are confirmed.
+- Twelve Data does not currently provide the index feed needed for FINTRAX's private index board. Dow Jones Industrial Average, Nasdaq Composite and S&P 500 require a separate index-data provider and the appropriate personal-use subscription.
+- Massive (formerly Polygon.io) lists an individual Indices Advanced plan at $99/month for real-time index data. Its individual-use index catalogue includes Nasdaq Composite, S&P 500 and Dow Jones feeds; availability and exact symbols should be checked against the purchased plan before enabling the integration.
+- The private page is not intended to provide data to other users. Do not expose the private access code, provider keys, or private quote endpoint to visitors. Public display requires a separate commercial data agreement and applicable exchange rights.
 
 These limitations are part of the current implementation and should be addressed before treating FINTRAX as a production-grade financial analysis service.
 
 ## Planned development
 
 1. **Data quality:** strengthen tag mapping, fiscal-period alignment, amended filing handling, and automated tests against multiple issuers.
-2. **Market data:** confirm Twelve Data commercial display rights and exchange entitlements; add a licensed index-data provider for Dow Jones, Nasdaq Composite and S&P 500; implement appropriately entitled streaming or refresh intervals with timestamps and attribution.
+2. **Private market data:** add a separate index-data provider for Dow Jones, Nasdaq Composite and S&P 500; implement real-time updates with timestamps and clear provider/feed labels when the required personal-use subscription and API credentials are available.
 3. **Portfolio and accounts:** introduce authentication, watchlists, portfolio tracking, and secure user-specific data.
 4. **Advanced research:** add company comparisons, valuation tools, alerts, and relevant financial news.
 
@@ -51,7 +54,7 @@ Open `index.html` to inspect the dashboard layout. The company intelligence page
 
 ## Data and risk notice
 
-FINTRAX is a software and research project, not investment advice. SEC-reported figures may be amended, mapped differently, or unavailable for some issuers. Users should verify important figures against the original SEC filing. Market figures currently displayed on the dashboard are fictional placeholders and must not be used to make investment decisions.
+FINTRAX is a software and research project, not investment advice. SEC-reported figures may be amended, mapped differently, or unavailable for some issuers. Users should verify important figures against the original SEC filing. Market figures currently displayed on the public dashboard are fictional placeholders and must not be used to make investment decisions.
 
 ## Contribution and security
 
