@@ -13,6 +13,7 @@ const mime = {
 };
 
 const apiHandlers = {
+  "/api/diagnostics/database": "./api/diagnostics/database.js",
   "/api/ai-analysis": "./api/ai-analysis.js",
   "/api/company": "./api/company.js",
   "/api/market-indices": "./api/market-indices.js",
