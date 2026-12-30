@@ -120,7 +120,7 @@
         <div class="nav-heading">WORKSPACE</div>
         <a class="active" href="#overview"><span class="nav-icon">▦</span>Overview</a>
         <a href="#markets"><span class="nav-icon">⌁</span>Markets</a>
-        <a href="#companies"><span class="nav-icon">▤</span>Companies</a>
+        <a href="/company.html"><span class="nav-icon">▤</span>Companies</a>
         <a href="#portfolio"><span class="nav-icon">◉</span>Portfolio</a>
         <div class="nav-heading">RESEARCH</div>
         <a href="#compare"><span class="nav-icon">⇄</span>Compare companies</a>
@@ -138,7 +138,7 @@
 
       <section class="intro" aria-label="Dashboard introduction">
         <div><h2>Your financial research workspace</h2><p>Monitor market benchmarks, follow companies and organise your research.</p></div>
-        <div class="search-wrap"><label for="search">QUICK COMPANY LOOKUP · DEMO</label><input class="search" id="search" placeholder="Enter a ticker or company name"></div>
+        <div class="search-wrap"><label for="search">QUICK COMPANY LOOKUP</label><input class="search" id="search" placeholder="Enter a ticker, e.g. AAPL"></div>
       </section>
 
       <section class="section" id="markets">
@@ -204,7 +204,7 @@
       <section class="section" id="research">
         <div class="section-heading"><div><h2>Research centre</h2><p>Tools planned for deeper company and investment analysis.</p></div></div>
         <div class="research-list">
-          <a class="research-link" href="#companies"><strong>Company fundamentals ↗</strong><span>Revenue, earnings, cash flow and debt.</span></a>
+          <a class="research-link" href="/company.html"><strong>Company intelligence ↗</strong><span>Search SEC-reported financial facts and ratios.</span></a>
           <a class="research-link" href="#compare"><strong>Peer comparison ↗</strong><span>Compare companies using consistent metrics.</span></a>
           <a class="research-link" href="#portfolio"><strong>Portfolio analysis ↗</strong><span>Holdings, allocation and performance.</span></a>
           <a class="research-link" href="#research"><strong>Valuation workspace ↗</strong><span>Multiples, assumptions and valuation models.</span></a>
@@ -220,7 +220,7 @@
     search.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         const value = search.value.trim();
-        if (value) alert('Company lookup for “' + value + '” will be enabled when the market-data service is integrated.');
+        if (value) window.location.href = '/company.html?symbol=' + encodeURIComponent(value);
       }
     });
     const links = document.querySelectorAll('.nav a');
