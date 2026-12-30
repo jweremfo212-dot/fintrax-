@@ -210,31 +210,43 @@ export default async function handler(req, res) {
   }
 
   try {
-    const response = await fetch(SEC_EXCHANGE_URL, {
-      headers: { "User-Agent": userAgent, "Accept": "application/json" }
-    });
-    if (!response.ok) throw new Error("SEC exchange directory returned HTTP " + response.status);
-
-    const directory = await response.json();
-    const fields = directory.fields || [];
-    const index = {
-      cik: fields.indexOf("cik"),
-      name: fields.indexOf("name"),
-      ticker: fields.indexOf("ticker"),
-      exchange: fields.indexOf("exchange")
-    };
-    if (Object.values(index).some(value => value < 0) || !Array.isArray(directory.data)) {
-      throw new Error("Unexpected SEC exchange directory format.");
+    let publicCompanies = [];
+    const pool = getPool();
+    if (pool) {
+      const stored = await pool.query(
+        `select cik,name,ticker,exchange from private.intelligence_companies
+          where ticker is not null and ticker <> ''
+          order by name limit 20000`
+      );
+      publicCompanies = stored.rows.map(row => ({
+        ticker: String(row.ticker || "").toUpperCase(),
+        name: String(row.name || ""),
+        cik: String(row.cik || "").padStart(10, "0"),
+        exchange: String(row.exchange || "Exchange not specified"),
+        status: "public",
+        companyType: "public",
+        source: "SEC EDGAR stored directory"
+      })).filter(item => item.ticker && item.name);
     }
-
-    const publicCompanies = directory.data.map(row => ({
-      ticker: String(row[index.ticker] || "").toUpperCase(),
-      name: String(row[index.name] || ""),
-      cik: String(row[index.cik] || "").padStart(10, "0"),
-      exchange: String(row[index.exchange] || "Exchange not specified"),
-      status: "public",
-      companyType: "public"
-    })).filter(item => item.ticker && item.name);
+    // Fall back to the SEC directory if the database is temporarily unavailable
+    // or has not yet been populated.
+    if (!publicCompanies.length) {
+      const response = await fetch(SEC_EXCHANGE_URL, {
+        headers: { "User-Agent": userAgent, "Accept": "application/json" }
+      });
+      if (!response.ok) throw new Error("SEC exchange directory returned HTTP " + response.status);
+      const directory = await response.json();
+      const fields = directory.fields || [];
+      const index = { cik: fields.indexOf("cik"), name: fields.indexOf("name"), ticker: fields.indexOf("ticker"), exchange: fields.indexOf("exchange") };
+      if (Object.values(index).some(value => value < 0) || !Array.isArray(directory.data)) throw new Error("Unexpected SEC exchange directory format.");
+      publicCompanies = directory.data.map(row => ({
+        ticker: String(row[index.ticker] || "").toUpperCase(),
+        name: String(row[index.name] || ""),
+        cik: String(row[index.cik] || "").padStart(10, "0"),
+        exchange: String(row[index.exchange] || "Exchange not specified"),
+        status: "public", companyType: "public", source: "SEC EDGAR"
+      })).filter(item => item.ticker && item.name);
+    }
 
     const byTicker = new Map(publicCompanies.map(item => [item.ticker, item]));
     for (const item of PUBLIC_OVERRIDES) {
@@ -259,7 +271,6 @@ export default async function handler(req, res) {
     const offset = Number.isFinite(requestedOffset) ? Math.max(0, requestedOffset) : 0;
     // Add global legal entities from the GLEIF registry. These are distinct
     // from SEC-listed issuers and are never assigned fabricated tickers.
-    const pool = getPool();
     if (pool && query.length >= 2) {
       try {
         const global = await pool.query(
