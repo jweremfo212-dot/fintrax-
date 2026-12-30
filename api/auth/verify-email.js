@@ -1,4 +1,4 @@
-import { db, send, method, sameOrigin, normalizeEmail, codeHash, createSession, sessionCookie, rateLimit } from "./_lib.js";
+import { db, send, method, sameOrigin, normalizeEmail, codeHash, createSession, sessionCookie, rateLimit } from "../../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!method(req, res, "POST")) return;
@@ -29,7 +29,7 @@ export default async function handler(req, res) {
     }
     await client.query("update private.email_verification_codes set consumed_at=now() where id=$1", [record.rows[0].id]);
     await client.query("update private.users set email_verified_at=coalesce(email_verified_at,now()),account_status='active',updated_at=now() where id=$1", [row.id]);
-    const token = await createSession(row.id, req);
+    const token = await createSession(row.id, req, client);
     await client.query("commit");
     return send(res, 200, { ok: true, message: "Email verified. Your FINTRAX account is active.", user: { id: row.id, fullName: row.full_name, email: row.email } }, { "Set-Cookie": sessionCookie(token) });
   } catch (error) {
