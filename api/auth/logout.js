@@ -1,4 +1,4 @@
-import { db, send, method, sameOrigin, readCookie, tokenHash, clearSessionCookie } from "./_lib.js";
+import { db, send, method, sameOrigin, readCookie, tokenHash, clearSessionCookie } from "../../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!method(req, res, "POST")) return;
