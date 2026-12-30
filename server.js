@@ -23,6 +23,7 @@ const apiHandlers = {
   "/api/market-indices": "./api/market-indices.js",
   "/api/market-test": "./api/market-test.js",
   "/api/market": "./api/market.js",
+  "/api/daily-prices": "./api/daily-prices.js",
   "/api/private": "./api/private.js",
   "/api/search": "./api/search.js"
 };
