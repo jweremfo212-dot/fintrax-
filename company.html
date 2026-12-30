@@ -109,7 +109,9 @@ let searchTimer=null,searchSequence=0,lastResults=[];
 function closeResults(){resultsBox.classList.remove("open");resultsBox.replaceChildren();lastResults=[]}
 function showResultsMessage(message){resultsBox.replaceChildren();const node=document.createElement("div");node.className="results-message";node.textContent=message;resultsBox.appendChild(node);resultsBox.classList.add("open")}
 function chooseCompany(company){
- searchInput.value=company.ticker;closeResults();loadCompany(company.ticker);
+ closeResults();
+ if(company.companyType==="private"){window.location.href="/private.html?company="+encodeURIComponent(company.slug);return;}
+ searchInput.value=company.ticker;loadCompany(company.ticker);
 }
 function renderSearchResults(companies){
  lastResults=companies;resultsBox.replaceChildren();
@@ -117,8 +119,9 @@ function renderSearchResults(companies){
  companies.forEach(company=>{
   const button=document.createElement("button");button.type="button";button.className="result";button.setAttribute("role","option");
   const name=document.createElement("span");name.className="result-name";name.textContent=company.name;
-  const ticker=document.createElement("span");ticker.className="result-ticker";ticker.textContent=company.ticker;
-  button.append(name,ticker);button.addEventListener("click",()=>chooseCompany(company));resultsBox.appendChild(button);
+  const meta=document.createElement("span");meta.className="result-ticker";meta.textContent=company.ticker || "No ticker";
+  const badge=document.createElement("span");badge.className="result-status"+(company.companyType==="private"?" private":"");badge.textContent=company.companyType==="private"?"Private":"Public";
+  button.append(name,meta,badge);button.addEventListener("click",()=>chooseCompany(company));resultsBox.appendChild(button);
  });
  resultsBox.classList.add("open");
 }
@@ -126,7 +129,7 @@ searchInput.addEventListener("input",()=>{
  const query=searchInput.value.trim();clearTimeout(searchTimer);const sequence=++searchSequence;
  if(!query){closeResults();return}
  searchTimer=setTimeout(async()=>{
-  showResultsMessage("Searching SEC company directory…");
+  showResultsMessage("Searching public and private company directory…");
   try{
    const response=await fetch("/api/search?q="+encodeURIComponent(query));const data=await response.json();
    if(sequence!==searchSequence)return;
@@ -154,7 +157,7 @@ form.addEventListener("submit",async event=>{
  event.preventDefault();const query=searchInput.value.trim();
  if(!query)return;
  if(lastResults.length){
-  const exact=lastResults.find(item=>item.ticker.toLowerCase()===query.toLowerCase());
+  const exact=lastResults.find(item=>item.ticker && item.ticker.toLowerCase()===query.toLowerCase());
   if(exact){chooseCompany(exact);return}
  }
  if(/^[A-Za-z0-9.-]{1,10}$/.test(query)){closeResults();loadCompany(query.toUpperCase());return}
