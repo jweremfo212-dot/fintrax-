@@ -48,7 +48,7 @@ async function serveStatic(req, res, pathname) {
   let decoded;
   try { decoded = decodeURIComponent(pathname); } catch { res.writeHead(400).end("Bad request"); return; }
   if (decoded.includes("\\0")) { res.writeHead(400).end("Bad request"); return; }
-  const relative = decoded === "/" ? "index.html" : decoded.replace(/^\\/+/, "");
+  const relative = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
   const file = resolve(root, relative);
   if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end("Forbidden"); return; }
   try {
@@ -71,9 +71,9 @@ async function serveStatic(req, res, pathname) {
 }
 
 async function dispatch(req, res, pathname, url) {
-  const authMatch = pathname.match(/^\\/api\\/auth\\/([a-z-]+)\\/?$/);
-  const emailMatch = pathname.match(/^\\/api\\/email\\/([a-z-]+)\\/?$/);
-  const analyticsMatch = pathname.match(/^\\/api\\/analytics\\/([a-z-]+)\\/?$/);
+  const authMatch = pathname.match(/^\/api\/auth\/([a-z-]+)\/?$/);
+  const emailMatch = pathname.match(/^\/api\/email\/([a-z-]+)\/?$/);
+  const analyticsMatch = pathname.match(/^\/api\/analytics\/([a-z-]+)\/?$/);
   let modulePath, query = Object.fromEntries(url.searchParams.entries());
   if (authMatch) {
     modulePath = "./api/auth/[action].js";
@@ -85,7 +85,7 @@ async function dispatch(req, res, pathname, url) {
     modulePath = "./api/analytics.js";
     query.action = analyticsMatch[1];
   } else {
-    modulePath = apiHandlers[pathname.replace(/\\/$/, "")];
+    modulePath = apiHandlers[pathname.replace(/\/$/, "")];
   }
   if (!modulePath) return false;
 
