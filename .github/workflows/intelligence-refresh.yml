@@ -31,3 +31,7 @@ jobs:
         env:
           POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
           FINTRAX_SEC_USER_AGENT: "FINTRAX contact: fintrax.research@gmail.com"
+      - name: Refresh global GLEIF legal entity registry
+        run: node scripts/ingest-gleif-registry.js
+        env:
+          POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
