@@ -133,11 +133,11 @@
     <main class="main" id="overview">
       <header class="topbar">
         <div><div class="eyebrow">FINANCIAL INTELLIGENCE / UNITED STATES</div><h1>Overview</h1></div>
-        <div class="environment">● Market-data integration</div>
+        <div class="environment">● Market-data testing · public quotes off</div>
       </header>
 
       <section class="intro" aria-label="Dashboard introduction">
-        <div><h2>Your financial research workspace</h2><p>Monitor selected US-listed companies, follow their prices and organise your research.</p></div>
+        <div><h2>Your financial research workspace</h2><p>Research US-listed companies, review available financial information and organise your market watch.</p></div>
         <div class="search-wrap"><label for="search">QUICK COMPANY LOOKUP</label><input class="search" id="search" placeholder="Enter a ticker, e.g. AAPL"></div>
       </section>
 
@@ -174,7 +174,7 @@
       </section>
 
       <section class="section" id="companies">
-        <div class="section-heading"><div><h2>Company monitor</h2><p>A live snapshot of selected US-listed companies.</p></div><div class="section-meta">Provider quotes · Refreshes every 60 seconds</div></div>
+        <div class="section-heading"><div><h2>Company monitor</h2><p>Selected companies awaiting an authorised public quote feed.</p></div><div class="section-meta">Provider quotes · 15-minute refresh when enabled</div></div>
         <article class="panel table-wrap">
           <table>
             <thead><tr><th>COMPANY</th><th>LAST PRICE</th><th>DAILY CHANGE</th><th>LIST STATUS</th></tr></thead>
@@ -262,8 +262,10 @@ async function refreshMarketQuotes() {
     });
     const data = await response.json();
     if (!response.ok) {
-      if (data.setupRequired) {
-        setQuoteStatus("Live quotes are temporarily unavailable. Check the Twelve Data connection and account limits.");
+      if (data.licenseRequired) {
+        setQuoteStatus("Twelve Data is connected, but public quote display is disabled pending plan and exchange-licence permission. No prices are being published.");
+      } else if (data.setupRequired) {
+        setQuoteStatus("Market data is not configured. Check the Twelve Data API connection.");
       } else {
         setQuoteStatus(data.error || "Market data is temporarily unavailable.");
       }
