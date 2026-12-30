@@ -180,7 +180,7 @@ function renderSearchResults(companies){
   const button=document.createElement("button");button.type="button";button.className="result";button.setAttribute("role","option");
   const name=document.createElement("span");name.className="result-name";name.textContent=company.name;
   const meta=document.createElement("span");meta.className="result-ticker";meta.textContent=company.ticker || "No ticker";
-  const badge=document.createElement("span");badge.className="result-status"+(company.companyType==="private"?" private":"");badge.textContent=company.companyType==="private"?"Private":"Public";
+  const badge=document.createElement("span");badge.className="result-status"+(company.companyType==="private"?" private":"");badge.textContent=company.companyType==="private"?"Private":company.companyType==="entity"?"GLEIF entity":"Public";
   button.append(name,meta,badge);button.addEventListener("click",()=>chooseCompany(company));resultsBox.appendChild(button);
  });
  resultsBox.classList.add("open");
