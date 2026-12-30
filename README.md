@@ -2,11 +2,13 @@
 
 **A financial intelligence platform for monitoring US stock markets, analysing company financials, comparing equities, and tracking investment portfolios.**
 
-FINTRAX is an early-stage financial research project. Its current company research workflow retrieves SEC-reported company facts; market quotes, portfolio accounts, and brokerage connections are not yet implemented.
+FINTRAX is an early-stage financial research project. Its company research workflow retrieves SEC-reported company facts. A protected Twelve Data quote-testing endpoint is implemented for user-selected stock tickers; public quote display remains disabled pending confirmation of the required commercial data rights. Portfolio accounts and brokerage connections are not implemented.
 
 ## Current implementation
 
-- Responsive financial dashboard with clearly labelled illustrative market figures
+- Responsive financial dashboard; public market figures remain non-live placeholders and are labelled as such
+- Protected private market-testing page with server-side Twelve Data quote retrieval for up to eight user-selected stock tickers per request, refreshed every 15 minutes
+- Public quote API supports provider-supported ticker symbols but returns no public quotes unless `FINTRAX_MARKET_DATA_PUBLIC_DISPLAY=true` is set after licensing approval
 - Dedicated company intelligence page at `/company.html`
 - Server-side Vercel function at `/api/company` that resolves US tickers and retrieves company facts from SEC EDGAR
 - Historical annual income statement, balance sheet, and cash-flow line items (up to five available periods, where reported facts are available)
@@ -25,14 +27,17 @@ The company lookup uses public SEC EDGAR company data and does not require a mar
 - The statement view displays USD values for up to five available annual periods. It does not yet reconstruct a complete GAAP statement or guarantee identical line-item coverage across issuers.
 - SEC tags and reporting practices differ between companies. Some values may be unavailable, and tag mapping requires continued validation.
 - Current ratio calculations are deliberately labelled as simplified. Return on equity currently uses the latest reported equity balance, not average equity across the year.
-- The interface does not currently provide live stock prices. Dashboard market figures remain illustrative placeholders.
+- The private market-testing workspace retrieves current quote responses from Twelve Data. The dashboard does not yet display public live quotes.
+- Twelve Data's published US coverage description distinguishes venue-sampled real-time quotes (about 5% of US trading volume) from consolidated full-market real-time data (100%, subject to a separate dataset/licence). Quote availability and latency depend on the subscription and exchange entitlements.
+- The current Twelve Data indices product page indicates index data is not yet available. Dow Jones, Nasdaq Composite and S&P 500 quotes therefore require a separate licensed index-data source.
+- Twelve Data's published terms distinguish internal-use plans from external display plans; public display requires an eligible business plan and redistribution requires separate authorisation. Do not enable public quote display until the applicable plan and exchange rights are confirmed.
 
 These limitations are part of the current implementation and should be addressed before treating FINTRAX as a production-grade financial analysis service.
 
 ## Planned development
 
 1. **Data quality:** strengthen tag mapping, fiscal-period alignment, amended filing handling, and automated tests against multiple issuers.
-2. **Market data:** integrate a suitable provider for quotes, historical prices, and market status; show timestamps and source attribution.
+2. **Market data:** confirm Twelve Data commercial display rights and exchange entitlements; add a licensed index-data provider for Dow Jones, Nasdaq Composite and S&P 500; implement appropriately entitled streaming or refresh intervals with timestamps and attribution.
 3. **Portfolio and accounts:** introduce authentication, watchlists, portfolio tracking, and secure user-specific data.
 4. **Advanced research:** add company comparisons, valuation tools, alerts, and relevant financial news.
 
