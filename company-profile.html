@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="FINTRAX global company identity and evidence dossier."><title>Global Company Dossier — FINTRAX</title>
+<style>
+:root{color-scheme:dark;--bg:#07111d;--panel:#101d2c;--line:#263b4c;--text:#edf5fb;--muted:#91a6b8;--green:#62e6b0;--gold:#e9c27b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#14584c38,transparent 40%),var(--bg);color:var(--text);font:14px/1.7 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px clamp(16px,4vw,48px) 70px}header{display:flex;justify-content:space-between;align-items:center;padding:10px 0 22px;border-bottom:1px solid var(--line)}header img{width:150px}a{color:var(--green);text-decoration:none}.eyebrow{font:10px monospace;letter-spacing:2px;color:var(--green);margin-top:35px}.hero{margin:12px 0 20px;padding:28px;border:1px solid #315363;border-radius:20px;background:linear-gradient(120deg,#153247,#0e1d2d 65%,#12332e)}h1{font-size:clamp(30px,5vw,48px);line-height:1.12;letter-spacing:-1.8px;margin:0 0 12px}.sub{color:#afc1d0;font-size:12px}.badge{display:inline-block;margin-top:14px;padding:5px 9px;border:1px solid #3c8069;border-radius:20px;color:var(--green);font:10px monospace}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.card{padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#142437,#0d1927);min-width:0}.card small{display:block;color:var(--muted);font:10px monospace;letter-spacing:.8px;text-transform:uppercase}.card strong{display:block;margin-top:7px;font-size:16px;overflow-wrap:anywhere}.section{margin-top:28px}.section h2{font-size:18px;margin:0 0 10px}.notice{padding:17px;border:1px solid #6b5836;background:#33281766;border-radius:13px;color:#d9c9a7;font-size:12px}.evidence{display:grid;gap:9px}.item{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0c1926}.item b{color:var(--green)}.item p{margin:4px 0;color:var(--muted);font-size:11px;overflow-wrap:anywhere}.status{color:var(--muted);padding:22px 0}@media(max-width:650px){.grid{grid-template-columns:1fr 1fr}.hero{padding:20px}}@media(max-width:420px){.grid{grid-template-columns:1fr}}
+</style></head><body><main>
+<header><a href="/"><img src="/assets/fintrax-wordmark.svg" alt="FINTRAX"></a><a href="/company.html">← Company Intelligence</a></header>
+<div class="eyebrow">GLOBAL COMPANY INTELLIGENCE / ENTITY DOSSIER</div>
+<section class="hero"><h1 id="name">Loading company dossier…</h1><div id="country" class="sub">Retrieving legal-entity registry information.</div><span class="badge" id="status">GLEIF registry record</span></section>
+<div class="grid" id="metrics"></div>
+<section class="section"><h2>Registry identity</h2><div class="card" id="identity">Loading verified identity fields…</div></section>
+<section class="section"><h2>Evidence &amp; source history</h2><div class="evidence" id="evidence"></div></section>
+<section class="section"><h2>Coverage and valuation limitations</h2><div class="notice" id="coverage"></div></section>
+<div class="status" id="error" role="status"></div>
+</main><script>
+const params=new URLSearchParams(location.search),id=params.get("entity");
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=v=>v?new Date(v).toLocaleDateString():"Not supplied";
+async function load(){
+ if(!id){document.getElementById("error").textContent="No company entity was selected.";return;}
+ try{
+  const response=await fetch("/api/company-profile?id="+encodeURIComponent(id));
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not load this company.");
+  const c=data.company;
+  document.getElementById("name").textContent=c.name;
+  document.getElementById("country").textContent=(c.countryCode||"Jurisdiction not supplied")+" · Legal entity identifier: "+(c.lei||"Unavailable");
+  document.getElementById("status").textContent=c.verificationStatus==="verified"?"GLEIF identity verified":"Registry identity status";
+  const cards=[["Legal Entity Identifier",c.lei],["Registry status",c.registryStatus],["Legal form",c.legalForm],["Entity category",c.entityCategory],["Initial registration",date(c.initialRegistrationDate)],["Last registry update",date(c.lastRegistryUpdate)]];
+  document.getElementById("metrics").innerHTML=cards.map(([k,v])=>'<article class="card"><small>'+esc(k)+'</small><strong>'+esc(v)+'</strong></article>').join("");
+  document.getElementById("identity").innerHTML='<p><b>Registered name:</b> '+esc(c.name)+'</p><p><b>Country code:</b> '+esc(c.countryCode)+'</p><p><b>LEI:</b> '+esc(c.lei)+'</p><p><b>Verification:</b> '+esc(c.verificationStatus)+'</p>';
+  document.getElementById("evidence").innerHTML=data.evidence.length?data.evidence.map(x=>'<article class="item"><b>'+esc(x.metric_key.replaceAll("_"," "))+'</b><p>'+esc(x.value_text||x.value_numeric||"")+' · '+esc(x.evidence_class)+' evidence · confidence '+esc(x.confidence??"not scored")+'</p><p>Source: <a href="'+esc(x.source_url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.source_key)+'</a> · Retrieved '+esc(date(x.retrieved_at))+'</p><p>'+esc(x.methodology)+'</p></article>').join(""):'<article class="item">No separate observations have been recorded for this entity yet.</article>';
+  document.getElementById("coverage").textContent=data.coverage.scope+" Source: "+data.coverage.source+". This is an identity dossier, not yet a complete operating-company research profile. Financial statements, stock prices, market capitalisation, private valuations, ownership and leadership will only appear when supported by appropriate evidence.";
+ }catch(e){document.getElementById("error").textContent=e.message;}
+}
+load();
+</script></body></html>
