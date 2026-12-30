@@ -1,12 +1,12 @@
 import {
   db, send, method, sameOrigin, normalizeEmail, passwordHash, verifyPassword,
   randomCode, codeHash, sendVerificationEmail, createSession, sessionCookie,
-  clearSessionCookie, readCookie, tokenHash, randomToken, sendResetEmail, rateLimit
+  clearSessionCookie, readCookie, tokenHash, randomToken, sendResetEmail, rateLimit, currentUser
 } from "../../lib/auth.js";
 
 export default async function handler(req, res) {
   const action = String(req.query?.action || req.url?.split("?")[0].split("/").pop() || "").toLowerCase();
-  const postActions = ["register","verify-email","resend-code","login","logout","forgot-password","reset-password"];
+  const postActions = ["register","verify-email","resend-code","login","logout","forgot-password","reset-password","profile"];
   if (postActions.includes(action) && !method(req,res,"POST")) return;
   if (action === "me" && !method(req,res,"GET")) return;
   if (action !== "me" && !postActions.includes(action)) return send(res,404,{error:"Unknown authentication action."});
@@ -104,6 +104,24 @@ export default async function handler(req, res) {
   if (action === "logout") {
     try{const token=readCookie(req,"fintrax_session");if(token)await db().query("update private.sessions set revoked_at=now() where token_hash=$1 and revoked_at is null",[tokenHash(token)]);return send(res,200,{ok:true,message:"Signed out."},{"Set-Cookie":clearSessionCookie()});}
     catch(error){console.error("FINTRAX logout failed:",error instanceof Error?error.message:"unknown");return send(res,500,{error:"Could not sign out. Please try again."},{"Set-Cookie":clearSessionCookie()});}
+  }
+
+  if (action === "profile") {
+    const user = await currentUser(req);
+    if (!user) return send(res, 401, { error: "Please sign in to update your profile." });
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim().replace(/\\s+/g, " ") : "";
+    if (fullName.length < 2 || fullName.length > 100) return send(res, 400, { error: "Your name must be 2–100 characters." });
+    try {
+      const updated = await db().query(
+        "update private.users set full_name=$1,updated_at=now() where id=$2 returning id,full_name,email,role,email_verified_at",
+        [fullName, user.id]
+      );
+      const u = updated.rows[0];
+      return send(res, 200, { ok: true, message: "Your profile has been updated.", user: { id: u.id, fullName: u.full_name, email: u.email, role: u.role, emailVerifiedAt: u.email_verified_at } });
+    } catch (error) {
+      console.error("FINTRAX profile update failed:", error instanceof Error ? error.message : "unknown");
+      return send(res, 500, { error: "Your profile could not be updated. Please try again." });
+    }
   }
 
   if (action === "me") {
