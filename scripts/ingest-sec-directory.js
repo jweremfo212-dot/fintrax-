@@ -31,9 +31,15 @@ async function main() {
   });
   if (!response.ok) throw new Error("SEC directory returned HTTP " + response.status);
   const payload = await response.json();
-  const entries = Object.values(payload).filter(x =>
-    x && Number.isFinite(Number(x.cik_str)) && typeof x.title === "string"
-  );
+  const byCik = new Map();
+  for (const item of Object.values(payload)) {
+    if (!item || !Number.isFinite(Number(item.cik_str)) || typeof item.title !== "string") continue;
+    const cik = String(item.cik_str).padStart(10, "0");
+    const existing = byCik.get(cik);
+    if (!existing) byCik.set(cik, { ...item });
+    else if (!existing.ticker && typeof item.ticker === "string") existing.ticker = item.ticker;
+  }
+  const entries = Array.from(byCik.values());
 
   let upserted = 0;
   for (let offset = 0; offset < entries.length; offset += 250) {
