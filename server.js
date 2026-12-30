@@ -12,7 +12,7 @@ const mime = {
   ".webp":"image/webp", ".ico":"image/x-icon", ".woff2":"font/woff2"
 };
 
-const apiHandlers = {
+const apiHandlers = {\n  "/api/email": "./api/email.js",
   "/api/diagnostics/database": "./api/diagnostics/database.js",
   "/api/ai-analysis": "./api/ai-analysis.js",
   "/api/company": "./api/company.js",
