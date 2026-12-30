@@ -142,7 +142,7 @@
       </section>
 
       <section class="section" id="markets">
-        <div class="section-heading"><div><h2>Live market watch</h2><p>Selected US-listed companies. Quotes are supplied by the configured market-data provider.</p></div><div class="section-meta">Live quote feed · USD</div></div>
+        <div class="section-heading"><div><h2>Market watch</h2><p>Latest available quotes for selected US-listed companies. Data timing depends on the provider plan.</p></div><div class="section-meta">Provider quotes · USD</div></div>
         <div class="cards" id="live-market-cards">
           <article class="card"><div class="card-label">Apple · AAPL</div><div class="card-value" data-quote-price="AAPL">—</div><div class="card-change" data-quote-change="AAPL">Waiting for market feed</div></article>
           <article class="card"><div class="card-label">NVIDIA · NVDA</div><div class="card-value" data-quote-price="NVDA">—</div><div class="card-change" data-quote-change="NVDA">Waiting for market feed</div></article>
@@ -162,7 +162,7 @@
           </article>
 
           <article class="panel" id="watchlist">
-            <div class="panel-title"><h3>Watchlist</h3><span>Live quotes · 4 symbols</span></div>
+            <div class="panel-title"><h3>Watchlist</h3><span>Latest quotes · 4 symbols</span></div>
             <div id="live-watchlist">
               <div class="watch-row"><div><div class="symbol">NVDA</div><div class="company-name">NVIDIA Corporation</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
               <div class="watch-row"><div><div class="symbol">AAPL</div><div class="company-name">Apple Inc.</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
@@ -209,7 +209,7 @@
         </div>
       </section>
 
-      <div class="notice"><strong>Data integrity notice:</strong> FINTRAX retrieves quotes through Twelve Data when the configured account and exchange permissions allow it. Quote delays and public display rights depend on the applicable plan and exchange licences. Historical charts and index feeds are not connected yet. FINTRAX does not fabricate market prices.</div>
+      <div class="notice"><strong>Data integrity notice:</strong> FINTRAX has a working Twelve Data quote connection, but public quote display remains disabled until the account plan and exchange licences explicitly permit redistribution. When enabled, quotes refresh every 15 minutes and may be delayed. Historical charts and index feeds are not connected yet. FINTRAX does not fabricate market prices.</div>
       <footer class="footer">FINTRAX · EARLY DEVELOPMENT PREVIEW · Financial research and intelligence workspace</footer>
     </main>
   </div>
@@ -272,15 +272,18 @@ async function refreshMarketQuotes() {
     data.quotes.forEach(applyQuote);
     const failed = data.unavailable || [];
     const time = new Date(data.retrievedAt).toLocaleTimeString();
-    setQuoteStatus("Source: " + data.provider + " · Retrieved " + time +
+    const quoteDates = [...new Set(data.quotes.map(quote => quote.quoteDateTime).filter(Boolean))];
+    setQuoteStatus("Source: " + data.provider +
+      (quoteDates.length ? " · Quote date: " + quoteDates.join(", ") : "") +
+      " · Retrieved " + time +
       (failed.length ? " · Unavailable: " + failed.join(", ") : "") +
-      " · Refreshes every 60 seconds. Prices may be delayed according to the provider and exchange permissions.");
+      " · Refreshes every 15 minutes. Data may be delayed according to the provider plan.");
   } catch (error) {
     setQuoteStatus("Unable to reach the FINTRAX market-data service. Please try again shortly.");
   }
 }
 refreshMarketQuotes();
-setInterval(refreshMarketQuotes, 60000);
+setInterval(refreshMarketQuotes, 900000);
 
 const links = document.querySelectorAll('.nav a');
     links.forEach(link => link.addEventListener('click', () => {
