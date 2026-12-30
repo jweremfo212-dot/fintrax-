@@ -65,4 +65,6 @@ form.addEventListener("submit",async event=>{
   profile.style.display="block";statusEl.textContent="Company facts loaded.";
  }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
 });
+const initialSymbol=new URLSearchParams(window.location.search).get("symbol");
+if(initialSymbol){document.getElementById("symbol").value=initialSymbol;form.requestSubmit();}
 </script></body></html>
