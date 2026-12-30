@@ -209,7 +209,7 @@
         </div>
       </section>
 
-      <div class="notice"><strong>Data integrity notice:</strong> Live quotes are not yet enabled because no market-data API key has been configured. Prices remain blank until a licensed provider is connected. Historical charts and index feeds are not connected. FINTRAX does not fabricate market prices.</div>
+      <div class="notice"><strong>Data integrity notice:</strong> FINTRAX retrieves quotes through Twelve Data when the configured account and exchange permissions allow it. Quote delays and public display rights depend on the applicable plan and exchange licences. Historical charts and index feeds are not connected yet. FINTRAX does not fabricate market prices.</div>
       <footer class="footer">FINTRAX · EARLY DEVELOPMENT PREVIEW · Financial research and intelligence workspace</footer>
     </main>
   </div>
@@ -263,7 +263,7 @@ async function refreshMarketQuotes() {
     const data = await response.json();
     if (!response.ok) {
       if (data.setupRequired) {
-        setQuoteStatus("Live quotes are not activated. Add the market-data API key in Vercel to connect this feed.");
+        setQuoteStatus("Live quotes are temporarily unavailable. Check the Twelve Data connection and account limits.");
       } else {
         setQuoteStatus(data.error || "Market data is temporarily unavailable.");
       }
