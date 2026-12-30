@@ -1,4 +1,5 @@
 const SEC_TICKERS_URL = "https://www.sec.gov/files/company_tickers.json";
+const FORMS = new Set(["10-K", "10-Q", "20-F", "40-F"]);
 
 function json(res, status, body) {
   res.statusCode = status;
@@ -29,26 +30,72 @@ async function secFetch(url) {
   return response.json();
 }
 
-function selectFact(facts, tags, duration) {
-  for (const tag of tags) {
-    const fact = facts[tag];
-    if (!fact || !fact.units) continue;
-    const entries = Object.values(fact.units).flat().filter(item => {
-      if (!["10-K", "10-Q", "20-F", "40-F"].includes(item.form)) return false;
-      if (duration) {
-        if (!item.start || !item.end) return false;
-        const days = (Date.parse(item.end) - Date.parse(item.start)) / 86400000;
-        return days >= 300 && days <= 400;
-      }
-      return !item.start;
-    });
-    entries.sort((a, b) => {
-      const endOrder = String(b.end).localeCompare(String(a.end));
-      return endOrder || String(b.filed).localeCompare(String(a.filed));
-    });
-    if (entries.length) return { value: entries[0].val, end: entries[0].end, filed: entries[0].filed, tag };
+function usdEntries(fact) {
+  return fact && fact.units && fact.units.USD ? fact.units.USD : [];
+}
+
+function durationDays(item) {
+  if (!item.start || !item.end) return 0;
+  return (Date.parse(item.end) - Date.parse(item.start)) / 86400000;
+}
+
+function annualRecords(fact) {
+  const byEnd = new Map();
+  for (const item of usdEntries(fact)) {
+    if (!FORMS.has(item.form) || durationDays(item) < 300 || durationDays(item) > 400) continue;
+    const current = byEnd.get(item.end);
+    const score = (item.form === "10-K" || item.form === "20-F" || item.form === "40-F" ? 2 : 0);
+    const currentScore = current ? (current.form === "10-K" || current.form === "20-F" || current.form === "40-F" ? 2 : 0) : -1;
+    if (!current || score > currentScore || (score === currentScore && String(item.filed) > String(current.filed))) {
+      byEnd.set(item.end, item);
+    }
   }
+  return [...byEnd.values()].sort((a, b) => String(b.end).localeCompare(String(a.end))).slice(0, 5);
+}
+
+function instantRecords(fact) {
+  const byEnd = new Map();
+  for (const item of usdEntries(fact)) {
+    if (!FORMS.has(item.form) || item.start) continue;
+    const current = byEnd.get(item.end);
+    const score = item.form === "10-K" || item.form === "20-F" || item.form === "40-F" ? 2 : 0;
+    const currentScore = current ? (current.form === "10-K" || current.form === "20-F" || current.form === "40-F" ? 2 : 0) : -1;
+    if (!current || score > currentScore || (score === currentScore && String(item.filed) > String(current.filed))) {
+      byEnd.set(item.end, item);
+    }
+  }
+  return [...byEnd.values()].sort((a, b) => String(b.end).localeCompare(String(a.end))).slice(0, 5);
+}
+
+function firstFact(facts, tags) {
+  for (const tag of tags) if (facts[tag]) return { fact: facts[tag], tag };
   return null;
+}
+
+function statementRow(facts, label, tags, kind) {
+  const found = firstFact(facts, tags);
+  if (!found) return { label, tag: null, values: [] };
+  const records = kind === "instant" ? instantRecords(found.fact) : annualRecords(found.fact);
+  return {
+    label,
+    tag: found.tag,
+    values: records.map(item => ({
+      fiscalYear: item.fy || null,
+      period: item.fp || null,
+      end: item.end,
+      filed: item.filed,
+      form: item.form,
+      value: item.val
+    }))
+  };
+}
+
+function buildStatement(facts, definitions, kind) {
+  return definitions.map(([label, tags]) => statementRow(facts, label, tags, kind));
+}
+
+function latestValue(row) {
+  return row && row.values && row.values.length ? row.values[0] : null;
 }
 
 function money(value) {
@@ -75,35 +122,82 @@ export default async function handler(req, res) {
     const factsData = await secFetch("https://data.sec.gov/api/xbrl/companyfacts/CIK" + cik + ".json");
     const facts = (factsData.facts && factsData.facts["us-gaap"]) || {};
 
-    const annual = {
-      revenue: selectFact(facts, ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "Revenues", "SalesRevenueNet"], true),
-      netIncome: selectFact(facts, ["NetIncomeLoss", "ProfitLoss"], true),
-      operatingIncome: selectFact(facts, ["OperatingIncomeLoss"], true)
-    };
-    const balance = {
-      assets: selectFact(facts, ["Assets"], false),
-      liabilities: selectFact(facts, ["Liabilities"], false),
-      equity: selectFact(facts, ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"], false),
-      longTermDebt: selectFact(facts, ["LongTermDebtCurrentAndNoncurrent", "LongTermDebtAndFinanceLeaseObligationsCurrentAndNoncurrent", "LongTermDebt"], false)
-    };
+    const income = buildStatement(facts, [
+      ["Revenue", ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "Revenues", "SalesRevenueNet"]],
+      ["Cost of revenue", ["CostOfRevenue", "CostOfGoodsAndServicesSold"]],
+      ["Gross profit", ["GrossProfit"]],
+      ["Operating expenses", ["OperatingExpenses"]],
+      ["Research and development", ["ResearchAndDevelopmentExpense"]],
+      ["Selling, general and administrative", ["SellingGeneralAndAdministrativeExpense"]],
+      ["Operating income", ["OperatingIncomeLoss"]],
+      ["Interest expense", ["InterestExpenseNonOperating", "InterestAndDebtExpense"]],
+      ["Income before tax", ["IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"]],
+      ["Income tax expense", ["IncomeTaxExpenseBenefit"]],
+      ["Net income", ["NetIncomeLoss", "ProfitLoss"]]
+    ], "duration");
 
-    const revenue = annual.revenue && annual.revenue.value;
-    const netIncome = annual.netIncome && annual.netIncome.value;
-    const equity = balance.equity && balance.equity.value;
-    const operatingIncome = annual.operatingIncome && annual.operatingIncome.value;
-    const longTermDebt = balance.longTermDebt && balance.longTermDebt.value;
+    const balance = buildStatement(facts, [
+      ["Cash and cash equivalents", ["CashAndCashEquivalentsAtCarryingValue"]],
+      ["Short-term investments", ["ShortTermInvestments"]],
+      ["Accounts receivable", ["AccountsReceivableNetCurrent"]],
+      ["Inventory", ["InventoryNet"]],
+      ["Current assets", ["AssetsCurrent"]],
+      ["Total assets", ["Assets"]],
+      ["Current liabilities", ["LiabilitiesCurrent"]],
+      ["Long-term debt", ["LongTermDebtCurrentAndNoncurrent", "LongTermDebtAndFinanceLeaseObligationsCurrentAndNoncurrent", "LongTermDebt"]],
+      ["Total liabilities", ["Liabilities"]],
+      ["Stockholders' equity", ["StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"]]
+    ], "instant");
+
+    const cashFlow = buildStatement(facts, [
+      ["Net income", ["NetIncomeLoss", "ProfitLoss"]],
+      ["Depreciation and amortisation", ["DepreciationDepletionAndAmortization", "DepreciationDepletionAndAmortizationPropertyPlantAndEquipment"]],
+      ["Operating cash flow", ["NetCashProvidedByUsedInOperatingActivities"]],
+      ["Capital expenditure", ["PaymentsToAcquirePropertyPlantAndEquipment"]],
+      ["Investing cash flow", ["NetCashProvidedByUsedInInvestingActivities"]],
+      ["Financing cash flow", ["NetCashProvidedByUsedInFinancingActivities"]],
+      ["Change in cash", ["CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect"]]
+    ], "duration");
+
+    const revenueRow = income.find(row => row.label === "Revenue");
+    const netIncomeRow = income.find(row => row.label === "Net income");
+    const operatingIncomeRow = income.find(row => row.label === "Operating income");
+    const equityRow = balance.find(row => row.label === "Stockholders' equity");
+    const debtRow = balance.find(row => row.label === "Long-term debt");
+    const revenue = latestValue(revenueRow);
+    const netIncome = latestValue(netIncomeRow);
+    const operatingIncome = latestValue(operatingIncomeRow);
+    const equity = latestValue(equityRow);
+    const debt = latestValue(debtRow);
+
+    const annual = {
+      revenue: revenue ? { value: money(revenue.value), end: revenue.end, filed: revenue.filed, tag: revenueRow.tag } : null,
+      netIncome: netIncome ? { value: money(netIncome.value), end: netIncome.end, filed: netIncome.filed, tag: netIncomeRow.tag } : null,
+      operatingIncome: operatingIncome ? { value: money(operatingIncome.value), end: operatingIncome.end, filed: operatingIncome.filed, tag: operatingIncomeRow.tag } : null
+    };
+    const balanceLatest = {};
+    for (const row of balance) {
+      const value = latestValue(row);
+      balanceLatest[row.label] = value ? { value: money(value.value), end: value.end, filed: value.filed, tag: row.tag } : null;
+    }
 
     return json(res, 200, {
       company: { name: match.title, ticker: symbol, cik, source: "SEC EDGAR" },
       annual,
-      balance,
-      ratios: {
-        netProfitMargin: revenue && netIncome != null ? netIncome / revenue : null,
-        operatingMargin: revenue && operatingIncome != null ? operatingIncome / revenue : null,
-        returnOnEquity: equity && netIncome != null ? netIncome / equity : null,
-        longTermDebtToEquity: equity && longTermDebt != null ? longTermDebt / equity : null
+      balance: {
+        assets: balanceLatest["Total assets"],
+        liabilities: balanceLatest["Total liabilities"],
+        equity: balanceLatest["Stockholders' equity"],
+        longTermDebt: balanceLatest["Long-term debt"]
       },
-      methodology: "Latest available annual-duration facts for income statement metrics and latest reported instant facts for balance-sheet metrics. Tags may differ by issuer; unavailable facts are returned as null.",
+      ratios: {
+        netProfitMargin: revenue && netIncome && revenue.value !== 0 ? netIncome.value / revenue.value : null,
+        operatingMargin: revenue && operatingIncome && revenue.value !== 0 ? operatingIncome.value / revenue.value : null,
+        returnOnEquity: equity && netIncome && equity.value !== 0 ? netIncome.value / equity.value : null,
+        longTermDebtToEquity: equity && debt && equity.value !== 0 ? debt.value / equity.value : null
+      },
+      statements: { income, balance, cashFlow },
+      methodology: "Annual duration facts are selected by fiscal period end, preferring annual filings (10-K/20-F/40-F) over quarterly filings. Balance-sheet facts are instant values, selected by period end. Values are in USD where the SEC supplies a USD unit. Issuer-specific tags and accounting differences can result in unavailable rows; values are not restated or adjusted.",
       retrievedAt: new Date().toISOString()
     });
   } catch (error) {
