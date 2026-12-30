@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="FINTRAX company intelligence — historical SEC-reported financial statements and fundamentals.">
   <title>Company Intelligence — FINTRAX</title>
-  <style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--line:rgba(154,181,213,.15);--text:#edf4ff;--muted:#91a2ba;--accent:#62e6b0;--amber:#e9c27b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% -12%,rgba(39,117,111,.2),transparent 38%),radial-gradient(ellipse at 0 40%,rgba(45,78,137,.12),transparent 36%),var(--bg);color:var(--text);font:14px/1.65 Manrope,system-ui,sans-serif}a{color:var(--accent);text-decoration:none}.shell{max-width:1280px;margin:auto;padding:25px clamp(14px,3vw,42px) 65px}header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:34px}.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:900;letter-spacing:2px;color:var(--text)}.brand:before{content:"F";display:grid;place-items:center;width:31px;height:31px;border-radius:10px;background:linear-gradient(145deg,#79f0c1,#258f79);color:#062019;font-size:15px}.brand span{color:var(--accent)}.back{color:var(--muted);font-size:11px;font-weight:700}.back:hover{color:var(--accent)}.eyebrow{display:flex;align-items:center;gap:9px;font:10px 'DM Mono',monospace;letter-spacing:1.8px;color:var(--accent)}.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}h1{font-size:clamp(32px,4.5vw,51px);letter-spacing:-2px;line-height:1.1;margin:13px 0}.lead{color:var(--muted);max-width:740px;margin:0;font-size:13px;line-height:1.85}.search-area{position:relative;max-width:690px;margin-top:23px}.searchbar{display:flex;gap:9px}.results{position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;display:none;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:#111e2e;box-shadow:0 18px 44px #0009}.results.open{display:block}.result{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border:0;border-bottom:1px solid #263950;background:transparent;color:var(--text);text-align:left}.result:hover,.result:focus{background:#1a3044;outline:none}.result-name{font-size:12px;font-weight:700}.result-ticker{color:var(--accent);font:11px 'DM Mono',monospace}.result-status{border:1px solid #386a59;background:#102b25;color:#80e2ba;border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800;text-transform:uppercase}.result-status.private{border-color:#755d35;background:#2b2316;color:#f0cb82}.results-message{padding:13px 14px;color:var(--muted);font-size:11px}.input{flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#09121f;color:var(--text);font:inherit;outline:none}.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5be0ad20}button{font:inherit;cursor:pointer}.searchbtn{padding:0 23px;border:0;border-radius:12px;background:var(--accent);color:#06150f;font-weight:850;box-shadow:0 8px 22px #5be0ad20}.searchbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}.status{min-height:22px;margin:13px 0 17px;color:var(--muted);font-size:11px}.status.error{color:#ff9caa}.profile{display:none}.companyhead,.head{position:relative;overflow:hidden;padding:27px 28px;border:1px solid rgba(117,157,190,.2);border-radius:22px;background:linear-gradient(115deg,#142b3d,#0f1d2f 62%,#0f302f);box-shadow:0 18px 50px #0003}.companyhead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.companyhead:after,.head:after{content:"";position:absolute;width:290px;height:290px;right:-70px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(98,230,176,.2),transparent 68%);pointer-events:none}.companyhead h2,.head h2{position:relative;z-index:1;font-size:clamp(27px,3.5vw,38px);line-height:1.2;letter-spacing:-1px;margin:0 0 8px}.companymeta,.meta{position:relative;z-index:1;color:#a5b8ce;font:10px 'DM Mono',monospace}.sourcepill,.status{position:relative;z-index:1;white-space:nowrap;border:1px solid #2e725e;background:#102b25;color:var(--accent);border-radius:30px;padding:8px 12px;font:9px 'DM Mono',monospace;letter-spacing:.5px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 13px}.sectionhead h3{font-size:17px;margin:0}.sectionhead p,.section-note{font-size:11px;color:var(--muted);margin:4px 0 0}.metrics,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric,.card{position:relative;overflow:hidden;min-width:0;padding:18px 19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#142235,#0d1827);box-shadow:0 10px 28px #0002;transition:.2s}.metric:hover,.card:hover{border-color:#62e6b04d;transform:translateY(-2px)}.metric:after,.card:after{content:"";position:absolute;right:-34px;top:-42px;width:92px;height:92px;border-radius:50%;background:#62e6b00e}.metric label,.card h3{position:relative;z-index:1;display:block;color:#9bacc1;font-size:10px;font-weight:700}.metric strong,.value{position:relative;z-index:1;display:block;font-size:clamp(18px,2vw,24px);letter-spacing:-.7px;margin:10px 0 4px;overflow-wrap:anywhere}.metric small,.card p{position:relative;z-index:1;font-size:10px;color:#8799b0;line-height:1.8}.statements,.data-section{margin-top:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#111d2e,#0b1523);overflow:hidden;box-shadow:0 15px 40px #0002}.statementtop,.data-section{padding:21px}.statementtop h3,.data-section h3{margin:0;font-size:16px}.statementtop p{margin:4px 0 16px;color:var(--muted);font-size:10px}.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}.tab{padding:13px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}.tablewrap,.data-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:13px 15px;border-bottom:1px solid #223248;text-align:right;white-space:nowrap;font-size:11px}th{background:#0d1826;color:#8297b1;font:9px 'DM Mono',monospace;letter-spacing:.7px}th:first-child,td:first-child{text-align:left;position:sticky;left:0;min-width:220px;background:#101a2a}td:first-child{font-weight:700;color:#dbe7f6}tbody tr:hover td{background:#16263a}tbody tr:last-child td{border-bottom:0}.missing{color:#71849d}.value{font-variant-numeric:tabular-nums}.tablefoot{padding:13px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.notice{margin-top:18px;padding:16px 18px;border:1px solid #e9c27b38;border-radius:14px;background:#4c391b29;color:#c9b88f;font-size:10px;line-height:1.8}.notice strong{color:#f0d49a}.foot{margin-top:18px;color:#8193aa;font:10px/1.8 'DM Mono',monospace}.empty,.data-empty{padding:20px;color:var(--muted);font-size:11px;text-align:center;border:1px dashed #40536b;border-radius:12px;background:#0c1624}.error{padding:22px;border:1px solid #6b3945;border-radius:14px;color:#ffb3bd;background:#24131a}.description{position:relative;z-index:1;max-width:720px;color:#d6e2f2;margin-top:15px;font-size:12px}.loading{color:var(--muted);font-size:11px;padding:18px 0}.data-section{overflow:visible}.data-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:12px 13px;border-bottom:1px solid #263950;text-align:left;font-size:10px}.data-table th{color:#8297b1;font:9px 'DM Mono',monospace;text-transform:uppercase;background:#0d1826}.data-table td{color:#dbe7f6}.data-table tr:last-child td{border:0}.source-link{font-size:10px;font-weight:700}.head .status{display:inline-flex;border-color:#755d35;background:#2b2316;color:#e9c27b;text-transform:uppercase}.head .value{font-size:20px}@media(max-width:900px){.metrics,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{padding:15px 13px 40px}header{margin-bottom:25px}.companyhead,.head{padding:19px;border-radius:18px}.companyhead{display:block}.sourcepill{display:inline-block;margin-top:14px}.metrics,.grid{gap:8px}.metric,.card{padding:13px}.metric strong,.value{font-size:18px}.sectionhead{align-items:flex-start;flex-direction:column}.searchbar{gap:7px}.searchbtn{padding:0 14px}.statementtop,.data-section{padding:16px}.tabs{padding:0 9px}.tab{padding:12px 10px;font-size:10px}.data-section .grid{grid-template-columns:1fr}}
+  <style>@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--line:rgba(154,181,213,.15);--text:#edf4ff;--muted:#91a2ba;--accent:#62e6b0;--amber:#e9c27b}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 82% -12%,rgba(39,117,111,.2),transparent 38%),radial-gradient(ellipse at 0 40%,rgba(45,78,137,.12),transparent 36%),var(--bg);color:var(--text);font:14px/1.65 Manrope,system-ui,sans-serif}a{color:var(--accent);text-decoration:none}.shell{max-width:1280px;margin:auto;padding:25px clamp(14px,3vw,42px) 65px}header{height:58px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:34px}.brand{display:flex;align-items:center;gap:11px;padding:3px 10px;color:var(--text);text-decoration:none}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#79f0c1,#258f79);display:grid;place-items:center;color:#062019;font-weight:900;font-size:17px;box-shadow:0 7px 25px rgba(80,220,166,.2)}.brand-name{font-size:21px;font-weight:800;letter-spacing:2px;color:var(--text)}.brand-name span{color:var(--accent)}.back{color:var(--muted);font-size:11px;font-weight:700}.back:hover{color:var(--accent)}.eyebrow{display:flex;align-items:center;gap:9px;font:10px 'DM Mono',monospace;letter-spacing:1.8px;color:var(--accent)}.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent)}h1{font-size:clamp(32px,4.5vw,51px);letter-spacing:-2px;line-height:1.1;margin:13px 0}.lead{color:var(--muted);max-width:740px;margin:0;font-size:13px;line-height:1.85}.search-area{position:relative;max-width:690px;margin-top:23px}.searchbar{display:flex;gap:9px}.results{position:absolute;z-index:20;top:calc(100% + 7px);left:0;right:0;display:none;max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;background:#111e2e;box-shadow:0 18px 44px #0009}.results.open{display:block}.result{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:13px 15px;border:0;border-bottom:1px solid #263950;background:transparent;color:var(--text);text-align:left}.result:hover,.result:focus{background:#1a3044;outline:none}.result-name{font-size:12px;font-weight:700}.result-ticker{color:var(--accent);font:11px 'DM Mono',monospace}.result-status{border:1px solid #386a59;background:#102b25;color:#80e2ba;border-radius:20px;padding:3px 8px;font-size:9px;font-weight:800;text-transform:uppercase}.result-status.private{border-color:#755d35;background:#2b2316;color:#f0cb82}.results-message{padding:13px 14px;color:var(--muted);font-size:11px}.input{flex:1;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:#09121f;color:var(--text);font:inherit;outline:none}.input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #5be0ad20}button{font:inherit;cursor:pointer}.searchbtn{padding:0 23px;border:0;border-radius:12px;background:var(--accent);color:#06150f;font-weight:850;box-shadow:0 8px 22px #5be0ad20}.searchbtn:hover{filter:brightness(1.08);transform:translateY(-1px)}.status{min-height:22px;max-width:100%;margin:13px 0 17px;color:var(--muted);font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.6}.status.error{color:#ff9caa}.profile{display:none}.companyhead,.head{position:relative;overflow:hidden;padding:27px 28px;border:1px solid rgba(117,157,190,.2);border-radius:22px;background:linear-gradient(115deg,#142b3d,#0f1d2f 62%,#0f302f);box-shadow:0 18px 50px #0003}.companyhead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}.companyhead:after,.head:after{content:"";position:absolute;width:290px;height:290px;right:-70px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(98,230,176,.2),transparent 68%);pointer-events:none}.companyhead h2,.head h2{position:relative;z-index:1;font-size:clamp(27px,3.5vw,38px);line-height:1.2;letter-spacing:-1px;margin:0 0 8px}.companymeta,.meta{position:relative;z-index:1;color:#a5b8ce;font:10px 'DM Mono',monospace}.sourcepill,.status{position:relative;z-index:1;white-space:nowrap;border:1px solid #2e725e;background:#102b25;color:var(--accent);border-radius:30px;padding:8px 12px;font:9px 'DM Mono',monospace;letter-spacing:.5px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 13px}.sectionhead h3{font-size:17px;margin:0}.sectionhead p,.section-note{font-size:11px;color:var(--muted);margin:4px 0 0}.metrics,.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric,.card{position:relative;overflow:hidden;min-width:0;padding:18px 19px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#142235,#0d1827);box-shadow:0 10px 28px #0002;transition:.2s}.metric:hover,.card:hover{border-color:#62e6b04d;transform:translateY(-2px)}.metric:after,.card:after{content:"";position:absolute;right:-34px;top:-42px;width:92px;height:92px;border-radius:50%;background:#62e6b00e}.metric label,.card h3{position:relative;z-index:1;display:block;color:#9bacc1;font-size:10px;font-weight:700}.metric strong,.value{position:relative;z-index:1;display:block;font-size:clamp(18px,2vw,24px);letter-spacing:-.7px;margin:10px 0 4px;overflow-wrap:anywhere}.metric small,.card p{position:relative;z-index:1;font-size:10px;color:#8799b0;line-height:1.8}.statements,.data-section{margin-top:20px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#111d2e,#0b1523);overflow:hidden;box-shadow:0 15px 40px #0002}.statementtop,.data-section{padding:21px}.statementtop h3,.data-section h3{margin:0;font-size:16px}.statementtop p{margin:4px 0 16px;color:var(--muted);font-size:10px}.tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);padding:0 18px;overflow-x:auto}.tab{padding:13px 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:11px;font-weight:750;white-space:nowrap}.tab[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}.tablewrap,.data-table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:13px 15px;border-bottom:1px solid #223248;text-align:right;white-space:nowrap;font-size:11px}th{background:#0d1826;color:#8297b1;font:9px 'DM Mono',monospace;letter-spacing:.7px}th:first-child,td:first-child{text-align:left;position:sticky;left:0;min-width:220px;background:#101a2a}td:first-child{font-weight:700;color:#dbe7f6}tbody tr:hover td{background:#16263a}tbody tr:last-child td{border-bottom:0}.missing{color:#71849d}.value{font-variant-numeric:tabular-nums}.tablefoot{padding:13px 18px;border-top:1px solid var(--line);font-size:10px;color:var(--muted)}.notice{margin-top:18px;padding:16px 18px;border:1px solid #e9c27b38;border-radius:14px;background:#4c391b29;color:#c9b88f;font-size:10px;line-height:1.8}.notice strong{color:#f0d49a}.foot{margin-top:18px;color:#8193aa;font:10px/1.8 'DM Mono',monospace}.empty,.data-empty{padding:20px;color:var(--muted);font-size:11px;text-align:center;border:1px dashed #40536b;border-radius:12px;background:#0c1624}.error{padding:22px;border:1px solid #6b3945;border-radius:14px;color:#ffb3bd;background:#24131a}.description{position:relative;z-index:1;max-width:720px;color:#d6e2f2;margin-top:15px;font-size:12px}.loading{color:var(--muted);font-size:11px;padding:18px 0}.data-section{overflow:visible}.data-section .grid{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}.data-table{width:100%;border-collapse:collapse;min-width:520px}.data-table th,.data-table td{padding:12px 13px;border-bottom:1px solid #263950;text-align:left;font-size:10px}.data-table th{color:#8297b1;font:9px 'DM Mono',monospace;text-transform:uppercase;background:#0d1826}.data-table td{color:#dbe7f6}.data-table tr:last-child td{border:0}.source-link{font-size:10px;font-weight:700}.head .status{display:inline-flex;border-color:#755d35;background:#2b2316;color:#e9c27b;text-transform:uppercase}.head .value{font-size:20px}@media(max-width:900px){.metrics,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{padding:15px 13px 40px}header{margin-bottom:25px}.brand{gap:9px;padding:2px 0}.brand-mark{width:31px;height:31px}.brand-name{font-size:19px}.back{font-size:10px}.companyhead,.head{padding:19px;border-radius:18px}.companyhead{display:block}.sourcepill{display:inline-block;margin-top:14px}.metrics,.grid{gap:8px}.metric,.card{padding:13px}.metric strong,.value{font-size:18px}.sectionhead{align-items:flex-start;flex-direction:column}.searchbar{gap:7px}.searchbtn{padding:0 14px}.statementtop,.data-section{padding:16px}.tabs{padding:0 9px}.tab{padding:12px 10px;font-size:10px}.data-section .grid{grid-template-columns:1fr}}
 .chart-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 22px 10px}.chart-legend{display:flex;gap:18px;flex-wrap:wrap}.chart-legend span{display:flex;align-items:center;gap:7px;color:#9eafc4;font-size:10px}.chart-legend i{display:inline-block;width:9px;height:9px;border-radius:3px}.legend-revenue{background:#62e6b0}.legend-income{background:#8ab8ff}.chart-unit{color:#7287a1;font:9px 'DM Mono',monospace;letter-spacing:.8px}.financial-chart{padding:0 16px 15px;min-height:210px}.financial-chart svg{display:block;width:100%;height:auto;overflow:visible}.chart-tooltip{color:#a8bad0;font-size:10px}.chart-empty{padding:35px 18px;text-align:center;color:#8da0b8;font-size:11px}
 </style>
 </head>
 <body>
 <main class="shell">
-  <header><a class="brand" href="/">FIN<span>TRAX</span></a><a class="back" href="/">← Back to dashboard</a></header>
+  <header><a class="brand" href="/" aria-label="FINTRAX home"><span class="brand-mark">F</span><span class="brand-name">FIN<span>TRAX</span></span></a><a class="back" href="/">← Back to dashboard</a></header>
   <section>
     <div class="eyebrow">RESEARCH WORKSPACE / COMPANY INTELLIGENCE</div>
     <h1>See the business behind the ticker.</h1>
@@ -84,202 +84,25 @@ function renderFinancialChart(data){
  const points=[...byYear.values()].filter(p=>Number.isFinite(p.revenue)&&p.revenue>0).sort((a,b)=>a.end.localeCompare(b.end)).slice(-5);
  if(points.length<2){host.innerHTML='<div class="chart-empty">Not enough annual revenue observations to draw a meaningful trend chart.</div>';return}
  const max=Math.max(...points.map(p=>p.revenue),1)*1.16;
- const width=760,height=230,left=54,right=18,top=16,bottom=42,plotW=width-left-right,plotH=height-top-bottom;
- const y=v=>top+plotH-(v/max)*plotH;
+ const width=760,height=250,left=58,right=18,top=18,bottom=46,plotW=width-left-right,plotH=height-top-bottom;
+ const y=v=>top+plotH-(Math.max(0,v)/max)*plotH;
  const x=i=>left+(i+.5)*(plotW/points.length);
  const barW=Math.min(54,plotW/points.length*.48);
- const grid=[0,.25,.5,.75,1].map(t=>{const val=max*t,yy=y(val);return '<line x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'" stroke="#2b3b50" stroke-dasharray="3 5"/><text x="'+(left-9)+'" y="'+(yy+3)+'" fill="#7187a2" font-size="9" text-anchor="end">'+(val/1e9).toFixed(0)+'</text>'}).join("");
- const bars=points.map((p,i)=>'<rect x="'+(x(i)-barW/2)+'" y="'+y(p.revenue)+'" width="'+barW+'" height="'+(top+plotH-y(p.revenue))+'" rx="5" fill="#62e6b0" opacity=".82"><title>'+p.end+' revenue: 
- currentStatement=key;
- const rows=currentData.statements[statementSets[key]]||[];
- const years=[...new Set(rows.flatMap(row=>(row.values||[]).map(v=>v.end)))].sort((a,b)=>b.localeCompare(a)).slice(0,5);
- const thead=document.getElementById("table-head"),tbody=document.getElementById("table-body");
- thead.innerHTML="<tr><th>FINANCIAL LINE ITEM</th>"+years.map(year=>"<th>"+year+"</th>").join("")+"</tr>";
- if(!rows.length||!years.length){tbody.innerHTML='<tr><td colspan="'+(years.length+1)+'" class="empty">No annual statement facts were returned for this company.</td></tr>';return}
- tbody.innerHTML=rows.map(row=>{
-  const byEnd=new Map((row.values||[]).map(v=>[v.end,v.value]));
-  return "<tr><td>"+row.label+"</td>"+years.map(year=>byEnd.has(year)?'<td class="value">$'+formatMoney(byEnd.get(year))+'</td>':'<td class="missing">—</td>').join("")+"</tr>";
+ const esc=value=>String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+ const grid=[0,.25,.5,.75,1].map(t=>{
+  const value=max*t,yy=y(value);
+  return '<line x1="'+left+'" y1="'+yy+'" x2="'+(width-right)+'" y2="'+yy+'" stroke="#2b3b50" stroke-dasharray="3 5"/><text x="'+(left-9)+'" y="'+(yy+3)+'" fill="#7187a2" font-size="9" text-anchor="end">'+(value/1e9).toFixed(0)+'</text>';
  }).join("");
- const tabId=key==="cash"?"tab-cash":"tab-"+key;
- document.querySelectorAll(".tab").forEach(tab=>tab.setAttribute("aria-selected",String(tab.id===tabId)));
- document.getElementById("statement-panel").setAttribute("aria-labelledby",tabId);
- document.getElementById("period-note").textContent="Fiscal period end dates are shown above. Values are shown in USD as reported by the SEC; blank cells indicate that a matching annual fact was not available.";
-}
-document.getElementById("tab-income").addEventListener("click",()=>renderStatement("income"));
-document.getElementById("tab-balance").addEventListener("click",()=>renderStatement("balance"));
-document.getElementById("tab-cash").addEventListener("click",()=>renderStatement("cash"));
-const searchInput=document.getElementById("symbol");
-const resultsBox=document.getElementById("search-results");
-let searchTimer=null,searchSequence=0,lastResults=[];
-
-function closeResults(){resultsBox.classList.remove("open");resultsBox.replaceChildren();lastResults=[]}
-function showResultsMessage(message){resultsBox.replaceChildren();const node=document.createElement("div");node.className="results-message";node.textContent=message;resultsBox.appendChild(node);resultsBox.classList.add("open")}
-function chooseCompany(company){
- closeResults();
- if(company.companyType==="private"){window.location.href="/private.html?company="+encodeURIComponent(company.slug);return;}
- searchInput.value=company.ticker;loadCompany(company.ticker);
-}
-function renderSearchResults(companies){
- lastResults=companies;resultsBox.replaceChildren();
- if(!companies.length){showResultsMessage("No matching companies found in FINTRAX company search.");return}
- companies.forEach(company=>{
-  const button=document.createElement("button");button.type="button";button.className="result";button.setAttribute("role","option");
-  const name=document.createElement("span");name.className="result-name";name.textContent=company.name;
-  const meta=document.createElement("span");meta.className="result-ticker";meta.textContent=company.ticker || "No ticker";
-  const badge=document.createElement("span");badge.className="result-status"+(company.companyType==="private"?" private":"");badge.textContent=company.companyType==="private"?"Private":"Public";
-  button.append(name,meta,badge);button.addEventListener("click",()=>chooseCompany(company));resultsBox.appendChild(button);
- });
- resultsBox.classList.add("open");
-}
-searchInput.addEventListener("input",()=>{
- const query=searchInput.value.trim();clearTimeout(searchTimer);const sequence=++searchSequence;
- if(!query){closeResults();return}
- searchTimer=setTimeout(async()=>{
-  showResultsMessage("Searching public and private company directory…");
-  try{
-   const response=await fetch("/api/search?q="+encodeURIComponent(query));const data=await response.json();
-   if(sequence!==searchSequence)return;
-   if(!response.ok)throw new Error(data.error||"Company search failed.");
-   renderSearchResults(data.results||[]);
-  }catch(error){if(sequence===searchSequence)showResultsMessage(error.message)}
- },220);
-});
-document.addEventListener("click",event=>{if(!event.target.closest(".search-area"))closeResults()});
-
-async function loadCompany(symbol){
- statusEl.className="status";statusEl.textContent="Loading company profile and historical SEC filings…";profile.style.display="none";
- try{
-  const response=await fetch("/api/company?symbol="+encodeURIComponent(symbol));const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Company lookup failed.");
-  currentData=data;
-  document.getElementById("company-name").textContent=data.company.name;
-  document.getElementById("company-meta").textContent=data.company.ticker+"  ·  CIK "+data.company.cik+"  ·  Latest filing data retrieved "+new Date(data.retrievedAt).toLocaleString();
-  renderMetrics(data);renderFinancialChart(data);renderStatement("income");
-  document.getElementById("source-note").textContent=data.methodology+" Source: SEC EDGAR Company Facts. Retrieved "+new Date(data.retrievedAt).toLocaleString()+".";
-  profile.style.display="block";statusEl.textContent="Financial statements loaded for "+data.company.ticker+".";
- }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
-}
-form.addEventListener("submit",async event=>{
- event.preventDefault();const query=searchInput.value.trim();
- if(!query)return;
- if(lastResults.length){
-  const exact=lastResults.find(item=>item.ticker && item.ticker.toLowerCase()===query.toLowerCase());
-  if(exact){chooseCompany(exact);return}
- }
- if(/^[A-Za-z0-9.-]{1,10}$/.test(query)){closeResults();loadCompany(query.toUpperCase());return}
- showResultsMessage("Choose a company from the matching results.");
-});
-const params=new URLSearchParams(window.location.search);
-const initialQuery=params.get("q");
-const initialSymbol=params.get("symbol");
-if(initialQuery){
- searchInput.value=initialQuery;
- searchInput.dispatchEvent(new Event("input"));
-}else if(initialSymbol){
- searchInput.value=initialSymbol;
- form.requestSubmit();
-}
-</script>
-</body>
-</html>+formatMoney(p.revenue)+'</title></rect>').join("");
+ const bars=points.map((p,i)=>{
+  const yy=y(p.revenue),hh=top+plotH-yy;
+  return '<rect x="'+(x(i)-barW/2)+'" y="'+yy+'" width="'+barW+'" height="'+hh+'" rx="5" fill="#62e6b0" opacity=".82"><title>'+esc(p.end)+' revenue: '+esc(formatMoney(p.revenue))+'</title></rect>';
+ }).join("");
  const valid=points.map((p,i)=>({...p,i})).filter(p=>Number.isFinite(p.netIncome));
- const line=valid.length>1?'<path d="'+valid.map((p,i)=>(i?'L':'M')+x(p.i)+' '+y(Math.max(0,p.netIncome))).join(" ")+'" fill="none" stroke="#8ab8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':"";
- const dots=valid.map(p=>'<circle cx="'+x(p.i)+'" cy="'+y(Math.max(0,p.netIncome))+'" r="4.5" fill="#8ab8ff" stroke="#101a2a" stroke-width="2"><title>'+p.end+' net income: 
- currentStatement=key;
- const rows=currentData.statements[statementSets[key]]||[];
- const years=[...new Set(rows.flatMap(row=>(row.values||[]).map(v=>v.end)))].sort((a,b)=>b.localeCompare(a)).slice(0,5);
- const thead=document.getElementById("table-head"),tbody=document.getElementById("table-body");
- thead.innerHTML="<tr><th>FINANCIAL LINE ITEM</th>"+years.map(year=>"<th>"+year+"</th>").join("")+"</tr>";
- if(!rows.length||!years.length){tbody.innerHTML='<tr><td colspan="'+(years.length+1)+'" class="empty">No annual statement facts were returned for this company.</td></tr>';return}
- tbody.innerHTML=rows.map(row=>{
-  const byEnd=new Map((row.values||[]).map(v=>[v.end,v.value]));
-  return "<tr><td>"+row.label+"</td>"+years.map(year=>byEnd.has(year)?'<td class="value">$'+formatMoney(byEnd.get(year))+'</td>':'<td class="missing">—</td>').join("")+"</tr>";
- }).join("");
- const tabId=key==="cash"?"tab-cash":"tab-"+key;
- document.querySelectorAll(".tab").forEach(tab=>tab.setAttribute("aria-selected",String(tab.id===tabId)));
- document.getElementById("statement-panel").setAttribute("aria-labelledby",tabId);
- document.getElementById("period-note").textContent="Fiscal period end dates are shown above. Values are shown in USD as reported by the SEC; blank cells indicate that a matching annual fact was not available.";
-}
-document.getElementById("tab-income").addEventListener("click",()=>renderStatement("income"));
-document.getElementById("tab-balance").addEventListener("click",()=>renderStatement("balance"));
-document.getElementById("tab-cash").addEventListener("click",()=>renderStatement("cash"));
-const searchInput=document.getElementById("symbol");
-const resultsBox=document.getElementById("search-results");
-let searchTimer=null,searchSequence=0,lastResults=[];
-
-function closeResults(){resultsBox.classList.remove("open");resultsBox.replaceChildren();lastResults=[]}
-function showResultsMessage(message){resultsBox.replaceChildren();const node=document.createElement("div");node.className="results-message";node.textContent=message;resultsBox.appendChild(node);resultsBox.classList.add("open")}
-function chooseCompany(company){
- closeResults();
- if(company.companyType==="private"){window.location.href="/private.html?company="+encodeURIComponent(company.slug);return;}
- searchInput.value=company.ticker;loadCompany(company.ticker);
-}
-function renderSearchResults(companies){
- lastResults=companies;resultsBox.replaceChildren();
- if(!companies.length){showResultsMessage("No matching companies found in FINTRAX company search.");return}
- companies.forEach(company=>{
-  const button=document.createElement("button");button.type="button";button.className="result";button.setAttribute("role","option");
-  const name=document.createElement("span");name.className="result-name";name.textContent=company.name;
-  const meta=document.createElement("span");meta.className="result-ticker";meta.textContent=company.ticker || "No ticker";
-  const badge=document.createElement("span");badge.className="result-status"+(company.companyType==="private"?" private":"");badge.textContent=company.companyType==="private"?"Private":"Public";
-  button.append(name,meta,badge);button.addEventListener("click",()=>chooseCompany(company));resultsBox.appendChild(button);
- });
- resultsBox.classList.add("open");
-}
-searchInput.addEventListener("input",()=>{
- const query=searchInput.value.trim();clearTimeout(searchTimer);const sequence=++searchSequence;
- if(!query){closeResults();return}
- searchTimer=setTimeout(async()=>{
-  showResultsMessage("Searching public and private company directory…");
-  try{
-   const response=await fetch("/api/search?q="+encodeURIComponent(query));const data=await response.json();
-   if(sequence!==searchSequence)return;
-   if(!response.ok)throw new Error(data.error||"Company search failed.");
-   renderSearchResults(data.results||[]);
-  }catch(error){if(sequence===searchSequence)showResultsMessage(error.message)}
- },220);
-});
-document.addEventListener("click",event=>{if(!event.target.closest(".search-area"))closeResults()});
-
-async function loadCompany(symbol){
- statusEl.className="status";statusEl.textContent="Loading company profile and historical SEC filings…";profile.style.display="none";
- try{
-  const response=await fetch("/api/company?symbol="+encodeURIComponent(symbol));const data=await response.json();
-  if(!response.ok)throw new Error(data.error||"Company lookup failed.");
-  currentData=data;
-  document.getElementById("company-name").textContent=data.company.name;
-  document.getElementById("company-meta").textContent=data.company.ticker+"  ·  CIK "+data.company.cik+"  ·  Latest filing data retrieved "+new Date(data.retrievedAt).toLocaleString();
-  renderMetrics(data);renderStatement("income");
-  document.getElementById("source-note").textContent=data.methodology+" Source: SEC EDGAR Company Facts. Retrieved "+new Date(data.retrievedAt).toLocaleString()+".";
-  profile.style.display="block";statusEl.textContent="Financial statements loaded for "+data.company.ticker+".";
- }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
-}
-form.addEventListener("submit",async event=>{
- event.preventDefault();const query=searchInput.value.trim();
- if(!query)return;
- if(lastResults.length){
-  const exact=lastResults.find(item=>item.ticker && item.ticker.toLowerCase()===query.toLowerCase());
-  if(exact){chooseCompany(exact);return}
- }
- if(/^[A-Za-z0-9.-]{1,10}$/.test(query)){closeResults();loadCompany(query.toUpperCase());return}
- showResultsMessage("Choose a company from the matching results.");
-});
-const params=new URLSearchParams(window.location.search);
-const initialQuery=params.get("q");
-const initialSymbol=params.get("symbol");
-if(initialQuery){
- searchInput.value=initialQuery;
- searchInput.dispatchEvent(new Event("input"));
-}else if(initialSymbol){
- searchInput.value=initialSymbol;
- form.requestSubmit();
-}
-</script>
-</body>
-</html>+formatMoney(p.netIncome)+'</title></circle>').join("");
- const labels=points.map((p,i)=>'<text x="'+x(i)+'" y="'+(height-15)+'" fill="#91a2ba" font-size="10" text-anchor="middle">'+p.end.slice(0,4)+'</text>').join("");
- host.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Annual revenue bars and net income line for '+data.company.name+'">'+grid+bars+line+dots+labels+'</svg>';
- document.getElementById("chart-footnote").textContent="Annual SEC-reported values. Revenue bars use the left scale in USD billions; net income is plotted against the same scale. Hover or tap chart marks for exact values. "+(valid.length<2?"Net income line is omitted where matching observations are unavailable.":"");
+ const line=valid.length>1?'<path d="'+valid.map((p,i)=>(i?'L':'M')+x(p.i)+' '+y(p.netIncome)).join(" ")+'" fill="none" stroke="#8ab8ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>':"";
+ const dots=valid.map(p=>'<circle cx="'+x(p.i)+'" cy="'+y(p.netIncome)+'" r="4.5" fill="#8ab8ff" stroke="#101a2a" stroke-width="2"><title>'+esc(p.end)+' net income: '+esc(formatMoney(p.netIncome))+'</title></circle>').join("");
+ const labels=points.map((p,i)=>'<text x="'+x(i)+'" y="'+(height-15)+'" fill="#91a2ba" font-size="10" text-anchor="middle">'+esc(p.end.slice(0,4))+'</text>').join("");
+ host.innerHTML='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Annual revenue bars and net income line for '+esc(data.company.name)+'">'+grid+bars+line+dots+labels+'</svg>';
+ document.getElementById("chart-footnote").textContent="Annual SEC-reported values. Revenue bars and net income line use the same USD scale. Hover or tap chart marks for exact values. "+(valid.length<2?"Net income line is omitted where matching observations are unavailable.":"");
 }
 
 function renderStatement(key){
