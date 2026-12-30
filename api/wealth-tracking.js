@@ -15,7 +15,7 @@ export default async function handler(req,res) {
   if(req.method!=="GET") { res.setHeader("Allow","GET"); return send(res,405,{error:"Method not allowed."}); }
   try {
     const db=getPool();
-    const [peopleResult,stakeResult]=await Promise.all([
+    const [peopleResult,stakeResult,companyResult]=await Promise.all([
       db.query(`select p.id,p.canonical_name,p.slug,p.country_code,p.verification_status,p.attributes,
         n.value_numeric as net_worth,n.currency_code as net_worth_currency,n.as_of as net_worth_as_of,
         n.source_key as net_worth_source,n.source_url as net_worth_source_url,n.evidence_class as net_worth_evidence,
@@ -34,7 +34,30 @@ export default async function handler(req,res) {
         join private.intelligence_entities owner on owner.id=s.owner_entity_id
         join private.intelligence_entities subject on subject.id=s.subject_entity_id
         join private.intelligence_ownership o on o.id=s.ownership_id
-        order by s.ownership_id,s.valuation_date desc,s.as_of desc limit 2000`)
+        order by s.ownership_id,s.valuation_date desc,s.as_of desc limit 2000`),
+      db.query(`select e.id,e.canonical_name,e.country_code,
+        v.valuation_type,v.value_numeric as reported_value,v.currency_code,v.as_of as valuation_as_of,
+        v.source_key,v.source_url,v.evidence_class,v.confidence,v.methodology,
+        p.close as closing_price,p.trading_date as price_date,p.provider,
+        so.value_numeric as shares_outstanding,so.as_of as shares_as_of,
+        case when p.close is not null and so.value_numeric is not null
+          then p.close*so.value_numeric else v.value_numeric end as displayed_value,
+        case when p.close is not null and so.value_numeric is not null
+          then 'Estimated market capitalisation: SEC shares outstanding × latest daily close'
+          else coalesce(v.valuation_type,'Sourced company valuation') end as displayed_method,
+        case when p.close is not null and so.value_numeric is not null then p.trading_date else v.as_of::date end as displayed_as_of
+        from private.intelligence_entities e
+        left join lateral(select valuation_type,value_numeric,currency_code,as_of,source_key,source_url,evidence_class,confidence,methodology
+          from private.intelligence_valuations where entity_id=e.id order by as_of desc limit 1)v on true
+        left join lateral(select close,trading_date,provider from private.market_daily_prices
+          where symbol=upper(coalesce(e.identifiers->>'ticker',e.attributes->>'ticker','')) and market='US'
+          order by trading_date desc limit 1)p on true
+        left join lateral(select value_numeric,as_of from private.intelligence_observations
+          where entity_id=e.id and metric_key='sec_shares_outstanding'
+          order by coalesce(as_of,published_at,retrieved_at) desc limit 1)so on true
+        where e.entity_type='company'
+          and (v.value_numeric is not null or (p.close is not null and so.value_numeric is not null))
+        order by displayed_value desc nulls last,e.canonical_name limit 500`)
     ]);
     const byOwner=new Map();
     for(const s of stakeResult.rows) {
@@ -56,8 +79,9 @@ export default async function handler(req,res) {
     return send(res,200,{
       generatedAt:new Date().toISOString(),
       coverage:{peopleTracked:people.length,peopleWithSourcedNetWorth:people.filter(p=>p.netWorth!==null).length,
-        ownershipRelationshipsValued:stakeResult.rows.length,peopleWithTrackedStakes:people.filter(p=>p.trackedStakeCount>0).length},
+        ownershipRelationshipsValued:stakeResult.rows.length,peopleWithTrackedStakes:people.filter(p=>p.trackedStakeCount>0).length,companiesWithValuation:companyResult.rows.length},
       people,
+      companyValuations:companyResult.rows.map(v=>({companyId:v.id,companyName:v.canonical_name,countryCode:v.country_code,value:v.displayed_value==null?null:Number(v.displayed_value),currency:v.currency_code||"USD",valuationType:v.displayed_method,asOf:v.displayed_as_of,reportedValuation:v.reported_value==null?null:Number(v.reported_value),source:v.source_key||v.provider||"SEC EDGAR + daily closing prices",sourceUrl:v.source_url||"https://www.sec.gov/edgar",evidenceClass:v.evidence_class||"derived_estimate",confidence:v.confidence==null?null:Number(v.confidence),methodology:v.methodology||v.displayed_method,sharePrice:v.closing_price==null?null:Number(v.closing_price),sharePriceDate:v.price_date,sharesOutstanding:v.shares_outstanding==null?null:Number(v.shares_outstanding)})),
       stakes:stakeResult.rows.map(s=>({ownershipId:s.ownership_id,ownerEntityId:s.owner_entity_id,ownerName:s.owner_name,
         companyName:s.company_name,ownershipType:s.ownership_type,stakePercent:s.stake_percent==null?null:Number(s.stake_percent),
         shares:s.shares==null?null:Number(s.shares),value:s.value_numeric==null?null:Number(s.value_numeric),
