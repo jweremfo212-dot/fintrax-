@@ -7,7 +7,7 @@ FINTRAX is an early-stage financial research project. Its company research workf
 ## Current implementation
 
 - Responsive financial dashboard; public market figures remain non-live placeholders and are labelled as such
-- Protected private market workspace with server-side Twelve Data quote retrieval for up to eight user-selected stock tickers per request, refreshed every 15 minutes
+- Protected private market workspace with provider-neutral quote retrieval for up to 30 user-selected symbols per request; supports Alpaca IEX snapshots and Twelve Data, with provider event timestamps shown per quote
 - Protected private index endpoint at `/api/market-indices`, designed to retrieve S&P 500, Dow Jones Industrial Average, Nasdaq Composite, Nasdaq-100 and VIX snapshots from Massive; live values remain unavailable until an eligible Massive index subscription and `MASSIVE_API_KEY` are configured
 - Private quote endpoint requires the `FINTRAX_MARKET_TEST_TOKEN` header and keeps the provider API key server-side
 - Public quote API remains disabled unless `FINTRAX_MARKET_DATA_PUBLIC_DISPLAY=true` is deliberately configured after the required commercial rights are confirmed
@@ -29,21 +29,21 @@ The company lookup uses public SEC EDGAR company data and does not require a mar
 - The statement view displays USD values for up to five available annual periods. It does not yet reconstruct a complete GAAP statement or guarantee identical line-item coverage across issuers.
 - SEC tags and reporting practices differ between companies. Some values may be unavailable, and tag mapping requires continued validation.
 - Current ratio calculations are deliberately labelled as simplified. Return on equity currently uses the latest reported equity balance, not average equity across the year.
-- The private market workspace retrieves current quote responses from Twelve Data. The public dashboard does not display live quotes.
-- Twelve Data's individual Basic plan is intended for personal/internal use and permits a dashboard that only the account holder sees. It includes real-time US equities, subject to the provider's feed coverage, exchange entitlements and usage limits. Its current Basic allowance is 8 API credits per minute and 800 per day; the private workspace's eight-symbol refresh is therefore intentionally conservative at 15-minute intervals.
+- The private market workspace supports Alpaca IEX (when ALPACA_API_KEY_ID and ALPACA_API_SECRET_KEY are configured) and Twelve Data (TWELVE_DATA_API_KEY). Automatic mode prefers Alpaca when credentials exist, otherwise Twelve Data. Alpaca Basic is real-time IEX-only, not consolidated SIP; its snapshot API is not an all-market WebSocket stream. Twelve Data limits and quote coverage remain plan-dependent. The public dashboard does not display live quotes.
+- Twelve Data's individual Basic plan is intended for personal/internal use and permits a dashboard that only the account holder sees. Its current Basic allowance and per-symbol credit costs constrain multi-symbol polling; use conservative refresh intervals and do not assume every symbol can be refreshed at the same frequency. The private page uses a 15-minute polling interval when Twelve Data is selected.
 - Twelve Data's published US coverage description distinguishes venue-sampled real-time quotes (about 5% of US trading volume) from consolidated full-market real-time data (100%, subject to a separate dataset/licence). Quote availability and latency depend on the subscription and exchange entitlements.
 - Twelve Data does not currently provide the index feed needed for FINTRAX's private index board. Dow Jones Industrial Average, Nasdaq Composite and S&P 500 require a separate index-data provider and the appropriate personal-use subscription.
 - Massive (formerly Polygon.io) lists an individual Indices Advanced plan at $99/month for real-time index data. Its individual-use index catalogue includes Nasdaq Composite, S&P 500 and Dow Jones feeds; availability and exact symbols should be checked against the purchased plan before enabling the integration.
-- The private page is not intended to provide data to other users. Do not expose the private access code, provider keys, or private quote endpoint to visitors. Public display requires a separate commercial data agreement and applicable exchange rights.
+- Alpaca Basic provides real-time IEX-only US stock and ETF data, with a 30-symbol WebSocket subscription limit; FINTRAX currently uses REST snapshots for private quote checks. A future WebSocket service is needed for continuous streaming. The SEC exchange directory powers US public-company search; it is not a universal global security master and does not guarantee coverage of every ETF, fund, ADR or international listing.\n- The private page is not intended to provide data to other users. Do not expose the private access code, provider keys, or private quote endpoint to visitors. Public display requires a separate commercial data agreement and applicable exchange rights.
 
 These limitations are part of the current implementation and should be addressed before treating FINTRAX as a production-grade financial analysis service.
 
 ## Planned development
 
 1. **Data quality:** strengthen tag mapping, fiscal-period alignment, amended filing handling, and automated tests against multiple issuers.
-2. **Private market data:** connect the existing Massive index endpoint by configuring `MASSIVE_API_KEY` after activating an eligible real-time personal-use index subscription; validate each index entitlement and implement streaming if needed.
-3. **Portfolio and accounts:** introduce authentication, watchlists, portfolio tracking, and secure user-specific data.
-4. **Advanced research:** add company comparisons, valuation tools, alerts, and relevant financial news.
+2. **Market coverage:** add a normalized global security master, ETF/fund directories, international exchange listings, pagination and exchange/asset-class filters; source coverage and licensing must be recorded per instrument.\n3. **Private market data:** connect the existing Massive index endpoint by configuring `MASSIVE_API_KEY` after activating an eligible real-time personal-use index subscription; validate each index entitlement and implement streaming if needed.
+4. **Portfolio and accounts:** introduce authentication, watchlists, portfolio tracking, and secure user-specific data.
+5. **Advanced research:** add company comparisons, valuation tools, alerts, and relevant financial news.
 
 ## Technology direction
 
