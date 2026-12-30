@@ -27,3 +27,6 @@ jobs:
           node --check scripts/ingest-sec-directory.js
           node --check scripts/ingest-sec-companyfacts.js
           node --check scripts/ingest-gleif-registry.js
+          node --check scripts/ingest-daily-closing-prices.js
+          node --check api/daily-prices.js
+          node --check server.js
