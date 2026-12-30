@@ -4,8 +4,9 @@
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"></head><body><div class="shell">
 <header><a class="brand" href="/">FIN<span>TRAX</span></a><a href="/wealth.html">← Wealth Intelligence</a></header>
 <div class="eyebrow">WEALTH INTELLIGENCE / CONTINUOUS EVIDENCE MONITORING</div><section class="hero"><h1>Net worth, valuations<br>and <span style="color:var(--green)">stake values.</span></h1><p>Track sourced personal net-worth estimates, company valuations and changing ownership stake values. Public-company stakes are recalculated from available daily closing prices; private-company stakes use the latest sourced equity valuation.</p><span class="status" id="status">CONNECTING TO FINTRAX DATA</span></section>
-<section class="stats"><div class="stat"><b id="people-count">—</b><span>People tracked</span></div><div class="stat"><b id="networth-count">—</b><span>With sourced net worth</span></div><div class="stat"><b id="stake-count">—</b><span>Valued ownership stakes</span></div><div class="stat"><b id="holder-count">—</b><span>People with tracked stakes</span></div></section>
+<section class="stats"><div class="stat"><b id="people-count">—</b><span>People tracked</span></div><div class="stat"><b id="networth-count">—</b><span>With sourced net worth</span></div><div class="stat"><b id="stake-count">—</b><span>Valued ownership stakes</span></div><div class="stat"><b id="holder-count">—</b><span>People with tracked stakes</span></div><div class="stat"><b id="company-count">—</b><span>Companies with valuation data</span></div></section>
 <section class="panel"><h2>Individual net-worth monitor</h2><p class="sub">Latest sourced estimates only. Each figure carries its source date and evidence classification.</p><div id="people-table" class="empty">Loading tracked people…</div></section>
+<section class="panel"><h2>Company valuation monitor</h2><p class="sub">Sourced private-company valuations and estimated public-company market capitalisation where SEC shares outstanding and daily closing prices are both available.</p><div id="company-table" class="empty">Loading company valuations…</div></section>
 <section class="panel"><h2>Ownership stake value monitor</h2><p class="sub">Daily snapshots for public stakes and evidence-led valuation snapshots for private-company stakes.</p><div id="stakes-table" class="empty">Loading ownership relationships…</div></section>
 <section class="method"><strong>Methodology and safeguards.</strong> Net worth is not calculated by simply adding company stakes. It can include private assets, cash, debt, taxes, pledged shares, indirect holdings and other adjustments. FINTRAX shows person-level net worth only when a dated source exists. Stake values are calculated only when ownership and valuation inputs are available. A blank value means evidence is not yet available—not zero wealth.</section>
 <footer class="foot"><span>FINTRAX · WEALTH & OWNERSHIP INTELLIGENCE</span><span id="updated">LAST RETRIEVED: —</span></footer></div>
@@ -23,12 +24,19 @@ async function load(){
   document.getElementById("networth-count").textContent=Number(c.peopleWithSourcedNetWorth||0).toLocaleString();
   document.getElementById("stake-count").textContent=Number(c.ownershipRelationshipsValued||0).toLocaleString();
   document.getElementById("holder-count").textContent=Number(c.peopleWithTrackedStakes||0).toLocaleString();
+  document.getElementById("company-count").textContent=Number(c.companiesWithValuation||0).toLocaleString();
   status.textContent="DATABASE CONNECTED · "+(c.peopleWithSourcedNetWorth||0)+" SOURCED NET-WORTH FIGURES";
   const people=data.people||[];
   if(!people.length)document.getElementById("people-table").innerHTML='<div class="empty">No person records are available yet. No net-worth figures will be fabricated.</div>';
   else{
    document.getElementById("people-table").className="tablewrap";
    document.getElementById("people-table").innerHTML='<table><thead><tr><th>Person</th><th>Net worth</th><th>As of</th><th>Tracked stakes</th><th>Tracked stake value</th></tr></thead><tbody>'+people.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.countryCode||"Country not supplied")+' · '+esc(p.verificationStatus||"unverified")+'</small></td><td>'+esc(money(p.netWorth,p.netWorthCurrency))+'<small>'+esc(p.netWorthEvidence||"No sourced estimate")+'</small></td><td>'+esc(date(p.netWorthAsOf))+'</td><td>'+esc(p.trackedStakeCount)+'</td><td>'+esc(money(p.trackedStakeValue,p.trackedStakeCurrency))+'</td></tr>').join("")+'</tbody></table>';
+  }
+  const companies=data.companyValuations||[];
+  if(!companies.length)document.getElementById("company-table").innerHTML='<div class="empty">No sourced company valuations or fully supported market-cap calculations are available yet.</div>';
+  else{
+   document.getElementById("company-table").className="tablewrap";
+   document.getElementById("company-table").innerHTML='<table><thead><tr><th>Company</th><th>Valuation / market cap</th><th>Basis</th><th>As of</th><th>Evidence</th></tr></thead><tbody>'+companies.map(v=>'<tr><td><strong>'+esc(v.companyName)+'</strong><small>'+esc(v.countryCode||"Country not supplied")+'</small></td><td>'+esc(money(v.value,v.currency))+'</td><td>'+esc(v.valuationType)+'</td><td>'+esc(date(v.asOf))+'</td><td><a href="'+esc(v.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(v.source)+'</a><small>'+esc(v.evidenceClass||"")+'</small></td></tr>').join("")+'</tbody></table>';
   }
   const stakes=data.stakes||[];
   if(!stakes.length)document.getElementById("stakes-table").innerHTML='<div class="empty">No ownership relationships have been sourced and valued yet. Once FINTRAX records an owner, company, stake percentage or share count, it can calculate and snapshot the stake value.</div>';
