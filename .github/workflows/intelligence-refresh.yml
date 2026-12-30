@@ -2,8 +2,7 @@ name: FINTRAX Intelligence Refresh
 
 on:
   schedule:
-    - cron: "0 0 * * *"
-    - cron: "30 16 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
