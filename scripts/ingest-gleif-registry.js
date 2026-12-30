@@ -54,7 +54,7 @@ async function main() {
     if (!response.ok) throw new Error("GLEIF API returned HTTP " + response.status);
     const payload = await response.json();
     const records = Array.isArray(payload.data) ? payload.data : [];
-    totalPages = Number(payload.meta?.pagination?.lastPage ?? payload.meta?.pagination?.last_page ?? totalPages);
+    const reportedLastPage = payload.meta?.pagination?.lastPage ?? payload.meta?.pagination?.last_page;\n    if (reportedLastPage != null) totalPages = Number(reportedLastPage);
 
     if (!records.length) {
       page = 1;
