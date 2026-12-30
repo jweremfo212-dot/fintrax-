@@ -41,6 +41,22 @@ export default async function handler(req,res) {
         limit 100`,[id]
     );
     const e=entityResult.rows[0];
+    const valuationResult=await db.query(
+      `select valuation_type,value_numeric,currency_code,as_of,published_at,source_key,source_url,
+              evidence_class,confidence,methodology,assumptions
+         from private.intelligence_valuations
+        where entity_id=$1
+        order by as_of desc
+        limit 30`,[id]
+    );
+    const ownershipResult=await db.query(
+      `select owner_entity_id,ownership_type,stake_percent,shares,as_of,source_key,source_url,
+              evidence_class,confidence,methodology
+         from private.intelligence_ownership
+        where subject_entity_id=$1
+        order by as_of desc
+        limit 50`,[id]
+    );
     return send(res,200,{
       company:{
         id:e.id,name:e.canonical_name,slug:e.slug,countryCode:e.country_code,
@@ -54,6 +70,8 @@ export default async function handler(req,res) {
         attributes:e.attributes||{}
       },
       evidence:observations.rows,
+      valuations:valuationResult.rows,
+      ownership:ownershipResult.rows,
       coverage:{
         source:"GLEIF Global Legal Entity Identifier Foundation",
         scope:"This record verifies legal-entity identity and registry status only. It does not establish market value, revenue, ownership, solvency or operating activity.",
