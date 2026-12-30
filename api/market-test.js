@@ -3,7 +3,7 @@ const SYMBOL_PATTERN = /^[A-Z0-9.-]{1,16}$/;
 function send(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store, max-age=0");res.setHeader("Pragma","no-cache");res.setHeader("Vary","x-fintrax-test-token");res.end(JSON.stringify(body));}
 function numeric(value){const n=Number(value);return Number.isFinite(n)?n:null;}
 function safeEqual(a,b){if(typeof a!=="string"||typeof b!=="string"||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
-function parseSymbols(value){return [...new Set(String(value||"").split(",").map(x=>x.trim().toUpperCase()).filter(x=>SYMBOL_PATTERN.test(x)))].slice(0,30);}
+function parseSymbols(value){return [...new Set(String(value||"").split(",").map(x=>x.trim().toUpperCase().replace(/^BRK-B$/,"BRK.B")).filter(x=>SYMBOL_PATTERN.test(x)))].slice(0,30);}
 function quoteFromAlpaca(symbol,item){
  const trade=item.latestTrade||{},quote=item.latestQuote||{},day=item.dailyBar||{},prev=item.prevDailyBar||{};
  const price=numeric(trade.p)??(numeric(quote.ap)!==null&&numeric(quote.bp)!==null?(numeric(quote.ap)+numeric(quote.bp))/2:numeric(day.c));
