@@ -236,18 +236,25 @@ export default async function handler(req, res) {
       ...PRIVATE_COMPANIES.map(item => ({ ...item, companyType: "private", ticker: null, cik: null, exchange: null }))
     ];
 
-    const matches = allCompanies
+    const matchingCompanies = allCompanies
       .filter(item => {
         const nameMatch = item.name.toLowerCase().includes(query);
         const tickerMatch = item.ticker && item.ticker.toLowerCase().startsWith(query);
         return nameMatch || tickerMatch;
       })
-      .sort((a, b) => rank(a, query) - rank(b, query) || a.name.localeCompare(b.name))
-      .slice(0, 20);
+      .sort((a, b) => rank(a, query) - rank(b, query) || a.name.localeCompare(b.name));
+    const requestedLimit = Number.parseInt(req.query.limit, 10);
+    const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(50, requestedLimit)) : 20;
+    const requestedOffset = Number.parseInt(req.query.offset, 10);
+    const offset = Number.isFinite(requestedOffset) ? Math.max(0, requestedOffset) : 0;
+    const matches = matchingCompanies.slice(offset, offset + limit);
 
     return send(res, 200, {
       query,
-      count: matches.length,
+      count: matchingCompanies.length,
+      limit,
+      offset,
+      hasMore: offset + matches.length < matchingCompanies.length,
       results: matches,
       source: "SEC EDGAR exchange directory + FINTRAX curated private-company directory"
     });
