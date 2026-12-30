@@ -30,8 +30,20 @@ export default async function handler(req,res) {
       return send(res,503,{error:"Analytics is temporarily unavailable."});
     }
   }
-  if(action!=="overview"||req.method!=="GET"){res.setHeader("Allow","GET");return send(res,404,{error:"Analytics route not found."});}
+  if(!["overview","members"].includes(action)||req.method!=="GET"){res.setHeader("Allow","GET");return send(res,404,{error:"Organization route not found."});}
   const auth=await requireAdmin(req);if(auth.error)return send(res,auth.status,{error:auth.error});
+  if(action==="members"){
+    try{
+      const search=String(req.query?.q||"").trim().slice(0,100);
+      const limit=Math.min(100,Math.max(1,Number.parseInt(req.query?.limit||"50",10)||50));
+      const offset=Math.max(0,Number.parseInt(req.query?.offset||"0",10)||0);
+      const [count,rows]=await Promise.all([
+        db().query("select count(*)::int total from private.users where ($1='' or full_name ilike '%'||$1||'%' or email ilike '%'||$1||'%')",[search]),
+        db().query("select u.id,u.full_name,u.email,u.role,u.account_status,u.email_verified_at,u.created_at,u.updated_at,u.marketing_opt_in,u.marketing_unsubscribed_at,s.last_seen_at,s.last_login_at,s.active_sessions from private.users u left join lateral (select max(last_seen_at) last_seen_at,max(created_at) last_login_at,count(*) filter(where revoked_at is null and expires_at>now())::int active_sessions from private.sessions where user_id=u.id) s on true where ($1='' or u.full_name ilike '%'||$1||'%' or u.email ilike '%'||$1||'%') order by u.created_at desc limit $2 offset $3",[search,limit,offset])
+      ]);
+      return send(res,200,{ok:true,total:count.rows[0].total,limit,offset,members:rows.rows.map(u=>({id:u.id,fullName:u.full_name,email:u.email,role:u.role,accountStatus:u.account_status,emailVerifiedAt:u.email_verified_at,registeredAt:u.created_at,updatedAt:u.updated_at,lastSeenAt:u.last_seen_at,lastLoginAt:u.last_login_at,activeSessions:u.active_sessions||0,marketingOptIn:u.marketing_opt_in===true&&!u.marketing_unsubscribed_at}))});
+    }catch(error){console.error("FINTRAX organization member directory failed:",error instanceof Error?error.message:"unknown");return send(res,503,{error:"The member directory is temporarily unavailable."});}
+  }
   try{
     const [accounts,traffic,series,topPages,devices,referrers]=await Promise.all([
       db().query("select count(*)::int total,count(*) filter(where account_status='active')::int active,count(*) filter(where email_verified_at is not null)::int verified,count(*) filter(where created_at>=now()-interval '7 days')::int new_7d,count(*) filter(where created_at>=now()-interval '30 days')::int new_30d from private.users"),
