@@ -41,10 +41,12 @@ export default async function handler(req, res) {
         headers: { Accept: "application/json", Authorization: "apikey " + apiKey },
         signal: AbortSignal.timeout(10000)
       });
-      if (!response.ok) throw new Error("Provider request failed (HTTP " + response.status + ").");
+      if (!response.ok) throw new Error("HTTP " + response.status);
       const data = await response.json();
       if (data.status === "error" || data.code || data.message && !data.close) {
-        throw new Error("Twelve Data returned an API error.");
+        const code = data.code ? " code " + String(data.code) : "";
+        const message = data.message ? ": " + String(data.message).slice(0, 180) : "";
+        throw new Error("Provider response" + code + message);
       }
 
       const current = numeric(data.close);
@@ -78,6 +80,7 @@ export default async function handler(req, res) {
       disclaimer: "Quote availability, delay and public display rights depend on the provider plan and exchange licensing. Not investment advice."
     });
   } catch (error) {
+    console.error("Twelve Data market request failed:", error instanceof Error ? error.message : "Unknown provider error");
     return send(res, 502, {
       error: "Twelve Data could not return the requested quotes. Check the API key, plan permissions and request limits.",
       provider: "Twelve Data"
