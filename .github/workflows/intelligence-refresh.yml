@@ -1,0 +1,33 @@
+name: FINTRAX Intelligence Refresh
+
+on:
+  schedule:
+    - cron: "0 0 * * *"
+    - cron: "30 16 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fintrax-intelligence-refresh
+  cancel-in-progress: false
+
+jobs:
+  sec-company-directory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out FINTRAX
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install dependencies
+        run: npm install
+      - name: Refresh SEC company directory
+        run: node scripts/ingest-sec-directory.js
+        env:
+          POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
+          FINTRAX_SEC_USER_AGENT: "FINTRAX contact: fintrax.research@gmail.com"
