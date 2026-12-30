@@ -1,0 +1,110 @@
+import { createServer } from "node:http";
+import { readFile, stat } from "node:fs/promises";
+import { resolve, extname, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = process.cwd();
+const mime = {
+  ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8",
+  ".js":"text/javascript; charset=utf-8", ".mjs":"text/javascript; charset=utf-8",
+  ".json":"application/json; charset=utf-8", ".svg":"image/svg+xml",
+  ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg",
+  ".webp":"image/webp", ".ico":"image/x-icon", ".woff2":"font/woff2"
+};
+
+const apiHandlers = {
+  "/api/ai-analysis": "./api/ai-analysis.js",
+  "/api/company": "./api/company.js",
+  "/api/market-indices": "./api/market-indices.js",
+  "/api/market-test": "./api/market-test.js",
+  "/api/market": "./api/market.js",
+  "/api/private": "./api/private.js",
+  "/api/search": "./api/search.js"
+};
+
+async function readBody(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > 1024 * 1024) throw Object.assign(new Error("Request body too large"), { statusCode: 413 });
+    chunks.push(chunk);
+  }
+  if (!chunks.length) return {};
+  const raw = Buffer.concat(chunks).toString("utf8");
+  const type = String(req.headers["content-type"] || "");
+  if (type.includes("application/json")) {
+    try { return JSON.parse(raw); } catch { throw Object.assign(new Error("Invalid JSON body"), { statusCode: 400 }); }
+  }
+  if (type.includes("application/x-www-form-urlencoded")) return Object.fromEntries(new URLSearchParams(raw));
+  return { raw };
+}
+
+async function serveStatic(req, res, pathname) {
+  let decoded;
+  try { decoded = decodeURIComponent(pathname); } catch { res.writeHead(400).end("Bad request"); return; }
+  if (decoded.includes("\\0")) { res.writeHead(400).end("Bad request"); return; }
+  const relative = decoded === "/" ? "index.html" : decoded.replace(/^\/+/, "");
+  const file = resolve(root, relative);
+  if (file !== root && !file.startsWith(root + sep)) { res.writeHead(403).end("Forbidden"); return; }
+  try {
+    const info = await stat(file);
+    if (!info.isFile()) { res.writeHead(404).end("Not found"); return; }
+    const content = await readFile(file);
+    res.writeHead(200, {
+      "Content-Type": mime[extname(file).toLowerCase()] || "application/octet-stream",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Cache-Control": extname(file) === ".html" ? "no-cache" : "public, max-age=3600"
+    });
+    if (req.method === "HEAD") res.end(); else res.end(content);
+  } catch { res.writeHead(404, { "Content-Type":"text/plain; charset=utf-8" }).end("Not found"); }
+}
+
+async function dispatch(req, res, pathname, url) {
+  const authMatch = pathname.match(/^\/api\/auth\/([a-z-]+)\/?$/);
+  let modulePath, query = Object.fromEntries(url.searchParams.entries());
+  if (authMatch) {
+    modulePath = "./api/auth/[action].js";
+    query.action = authMatch[1];
+  } else {
+    modulePath = apiHandlers[pathname.replace(/\/$/, "")];
+  }
+  if (!modulePath) return false;
+
+  req.query = query;
+  if (req.method !== "GET" && req.method !== "HEAD") req.body = await readBody(req);
+  const moduleUrl = pathToFileURL(resolve(root, modulePath)).href;
+  const { default: handler } = await import(moduleUrl);
+  await handler(req, res);
+  if (!res.writableEnded) res.end();
+  return true;
+}
+
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || "/", "http://" + (req.headers.host || "localhost"));
+    const pathname = url.pathname;
+    if (pathname === "/healthz") {
+      res.writeHead(200, { "Content-Type":"application/json", "Cache-Control":"no-store" });
+      return res.end(JSON.stringify({ ok:true, service:"FINTRAX" }));
+    }
+    if (pathname.startsWith("/api/")) {
+      const handled = await dispatch(req, res, pathname, url);
+      if (!handled && !res.writableEnded) res.writeHead(404, { "Content-Type":"application/json" }).end(JSON.stringify({ error:"API route not found." }));
+      return;
+    }
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { Allow:"GET, HEAD" }).end("Method not allowed");
+      return;
+    }
+    await serveStatic(req, res, pathname);
+  } catch (error) {
+    console.error("FINTRAX request failed:", error instanceof Error ? error.message : "Unknown error");
+    if (!res.headersSent) res.writeHead(error.statusCode || 500, { "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store" });
+    if (!res.writableEnded) res.end(JSON.stringify({ error: error.statusCode === 413 ? "Request body too large." : error.statusCode === 400 ? "Invalid request body." : "FINTRAX encountered an internal error." }));
+  }
+});
+
+const port = Number(process.env.PORT || 10000);
+server.listen(port, "0.0.0.0", () => console.log("FINTRAX listening on port " + port));
