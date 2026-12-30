@@ -1,3 +1,13 @@
+import pg from "pg";
+
+const { Pool } = pg;
+let dbPool;
+function getPool() {
+  if (!process.env.POSTGRES_URL) return null;
+  if (!dbPool) dbPool = new Pool({ connectionString: process.env.POSTGRES_URL, ssl: process.env.PGSSL === "disable" ? false : { rejectUnauthorized: false }, max: 2, connectionTimeoutMillis: 5000, idleTimeoutMillis: 5000 });
+  return dbPool;
+}
+
 const SEC_EXCHANGE_URL = "https://www.sec.gov/files/company_tickers_exchange.json";
 
 // Curated private-company directory. Entries are deliberately separate from
@@ -247,16 +257,60 @@ export default async function handler(req, res) {
     const limit = Number.isFinite(requestedLimit) ? Math.max(1, Math.min(50, requestedLimit)) : 20;
     const requestedOffset = Number.parseInt(req.query.offset, 10);
     const offset = Number.isFinite(requestedOffset) ? Math.max(0, requestedOffset) : 0;
-    const matches = matchingCompanies.slice(offset, offset + limit);
+    // Add global legal entities from the GLEIF registry. These are distinct
+    // from SEC-listed issuers and are never assigned fabricated tickers.
+    const pool = getPool();
+    if (pool && query.length >= 2) {
+      try {
+        const global = await pool.query(
+          `select id, canonical_name, country_code, identifiers, attributes, verification_status
+             from private.intelligence_entities
+            where entity_type='company'
+              and canonical_name ilike $1
+            order by canonical_name
+            limit 30`,
+          ["%" + query.replace(/[\\%_]/g, "\\    const matches = matchingCompanies.slice(offset, offset + limit);
+
+    return send(res, 200, {") + "%"]
+        );
+        for (const row of global.rows) {
+          const lei = row.identifiers?.lei || null;
+          if (allCompanies.some(item => item.entityId === row.id)) continue;
+          allCompanies.push({
+            entityId: row.id,
+            lei,
+            name: row.canonical_name,
+            ticker: null,
+            exchange: null,
+            countryCode: row.country_code || null,
+            companyType: "entity",
+            status: "GLEIF-registered",
+            verificationStatus: row.verification_status || "unverified",
+            sector: row.attributes?.entity_category || null
+          });
+        }
+      } catch (error) {
+        console.error("FINTRAX GLEIF company search unavailable:", error instanceof Error ? error.message : "Unknown error");
+      }
+    }
+
+    const allMatching = allCompanies
+      .filter(item => {
+        const nameMatch = item.name.toLowerCase().includes(query);
+        const tickerMatch = item.ticker && item.ticker.toLowerCase().startsWith(query);
+        return nameMatch || tickerMatch;
+      })
+      .sort((a, b) => rank(a, query) - rank(b, query) || a.name.localeCompare(b.name));
+    const matches = allMatching.slice(offset, offset + limit);
 
     return send(res, 200, {
       query,
-      count: matchingCompanies.length,
+      count: allMatching.length,
       limit,
       offset,
-      hasMore: offset + matches.length < matchingCompanies.length,
+      hasMore: offset + matches.length < allMatching.length,
       results: matches,
-      source: "SEC EDGAR exchange directory + FINTRAX curated private-company directory"
+      source: "SEC EDGAR + FINTRAX private-company directory + GLEIF global legal-entity registry"
     });
   } catch (error) {
     return send(res, 502, { error: "Unable to search company directories right now." });
