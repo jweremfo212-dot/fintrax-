@@ -54,7 +54,7 @@ async function main() {
     if (!response.ok) throw new Error("GLEIF API returned HTTP " + response.status);
     const payload = await response.json();
     const records = Array.isArray(payload.data) ? payload.data : [];
-    totalPages = Number(payload.meta?.pagination?. lastPage ?? payload.meta?.pagination?.last_page ?? totalPages);
+    totalPages = Number(payload.meta?.pagination?.lastPage ?? payload.meta?.pagination?.last_page ?? totalPages);
 
     if (!records.length) {
       page = 1;
@@ -77,7 +77,7 @@ async function main() {
         `insert into private.intelligence_entities
          (entity_type,canonical_name,country_code,identifiers,attributes,verification_status)
          values ('company',$1,$2,$3::jsonb,$4::jsonb,'verified')
-         on conflict (entity_type,lower(canonical_name)) do update set
+         on conflict (entity_type,(lower(canonical_name))) do update set
            country_code=coalesce(excluded.country_code,private.intelligence_entities.country_code),
            identifiers=private.intelligence_entities.identifiers || excluded.identifiers,
            attributes=private.intelligence_entities.attributes || excluded.attributes,
