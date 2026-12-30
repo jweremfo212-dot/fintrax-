@@ -269,9 +269,7 @@ export default async function handler(req, res) {
               and canonical_name ilike $1
             order by canonical_name
             limit 30`,
-          ["%" + query.replace(/[\\%_]/g, "\\    const matches = matchingCompanies.slice(offset, offset + limit);
-
-    return send(res, 200, {") + "%"]
+          ["%" + query + "%"]
         );
         for (const row of global.rows) {
           const lei = row.identifiers?.lei || null;
