@@ -83,7 +83,8 @@ export default async function handler(req, res) {
     console.error("Twelve Data market request failed:", error instanceof Error ? error.message : "Unknown provider error");
     return send(res, 502, {
       error: "Twelve Data could not return the requested quotes. Check the API key, plan permissions and request limits.",
-      provider: "Twelve Data"
+      provider: "Twelve Data",
+      diagnostic: error instanceof Error ? error.message : "Unknown provider error"
     });
   }
 }
