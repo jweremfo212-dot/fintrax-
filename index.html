@@ -137,12 +137,12 @@
       </header>
 
       <section class="intro" aria-label="Dashboard introduction">
-        <div><h2>Your financial research workspace</h2><p>Monitor market benchmarks, follow companies and organise your research.</p></div>
+        <div><h2>Your financial research workspace</h2><p>Monitor selected US-listed companies, follow their prices and organise your research.</p></div>
         <div class="search-wrap"><label for="search">QUICK COMPANY LOOKUP</label><input class="search" id="search" placeholder="Enter a ticker, e.g. AAPL"></div>
       </section>
 
       <section class="section" id="markets">
-        <div class="section-heading"><div><h2>Market benchmarks</h2><p>Selected US-listed companies. Quotes are supplied by the configured market-data provider.</p></div><div class="section-meta">Live quote feed · USD</div></div>
+        <div class="section-heading"><div><h2>Live market watch</h2><p>Selected US-listed companies. Quotes are supplied by the configured market-data provider.</p></div><div class="section-meta">Live quote feed · USD</div></div>
         <div class="cards" id="live-market-cards">
           <article class="card"><div class="card-label">Apple · AAPL</div><div class="card-value" data-quote-price="AAPL">—</div><div class="card-change" data-quote-change="AAPL">Waiting for market feed</div></article>
           <article class="card"><div class="card-label">NVIDIA · NVDA</div><div class="card-value" data-quote-price="NVDA">—</div><div class="card-change" data-quote-change="NVDA">Waiting for market feed</div></article>
@@ -209,7 +209,7 @@
         </div>
       </section>
 
-      <div class="notice"><strong>Data integrity notice:</strong> Every price, index value, percentage change and chart movement displayed here is illustrative placeholder data. Nothing on this prototype represents a live quote or should be used to make investment decisions.</div>
+      <div class="notice"><strong>Data integrity notice:</strong> Live quotes are not yet enabled because no market-data API key has been configured. Prices remain blank until a licensed provider is connected. Historical charts and index feeds are not connected. FINTRAX does not fabricate market prices.</div>
       <footer class="footer">FINTRAX · EARLY DEVELOPMENT PREVIEW · Financial research and intelligence workspace</footer>
     </main>
   </div>
@@ -245,7 +245,6 @@ function applyQuote(quote) {
     el.textContent = change;
     el.className = direction;
   });
-  const row = document.querySelector('#live-watchlist .watch-row .symbol');
   document.querySelectorAll("#live-watchlist .watch-row").forEach(item => {
     if (item.querySelector(".symbol")?.textContent.trim() === symbol) {
       const quoteEl = item.querySelector(".quote");
