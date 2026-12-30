@@ -18,7 +18,8 @@ const scripts = [
   "scripts/ingest-sec-directory.js",
   "scripts/ingest-sec-companyfacts.js",
   "scripts/ingest-gleif-registry.js",
-  "scripts/ingest-daily-closing-prices.js"
+  "scripts/ingest-daily-closing-prices.js",
+  "scripts/refresh-stake-valuations.js"
 ];
 
 function runScript(script) {
