@@ -169,6 +169,7 @@ function showResultsMessage(message){resultsBox.replaceChildren();const node=doc
 function chooseCompany(company){
  closeResults();
  if(company.companyType==="private"){window.location.href="/private.html?company="+encodeURIComponent(company.slug);return;}
+ if(company.companyType==="entity" && company.entityId){window.location.href="/company-profile.html?entity="+encodeURIComponent(company.entityId);return;}
  searchInput.value=company.ticker;loadCompany(company.ticker);
 }
 function renderSearchResults(companies){
