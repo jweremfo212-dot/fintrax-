@@ -21,7 +21,7 @@ The company lookup uses public SEC EDGAR company data and does not require a mar
 
 - The API reads the SEC's company ticker directory and XBRL Company Facts data.
 - Annual duration observations are selected by period end, preferring annual filing forms (10-K, 20-F, 40-F) over quarterly filing observations.
-- Balance-sheet observations are instant facts selected by period end.
+- Balance-sheet observations are instant facts selected from annual filing forms (10-K, 20-F, 40-F) by period end; quarterly snapshots are excluded from the annual statement table.
 - The statement view displays USD values for up to five available annual periods. It does not yet reconstruct a complete GAAP statement or guarantee identical line-item coverage across issuers.
 - SEC tags and reporting practices differ between companies. Some values may be unavailable, and tag mapping requires continued validation.
 - Current ratio calculations are deliberately labelled as simplified. Return on equity currently uses the latest reported equity balance, not average equity across the year.
