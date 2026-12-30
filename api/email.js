@@ -46,8 +46,9 @@ async function sendBrevo(to, subject, bodyText, unsubscribeUrl) {
 }
 
 export default async function handler(req, res) {
+  const action = String(req.query?.action || "campaigns");
   const url = new URL(req.url || "/", "https://" + (req.headers.host || "localhost"));
-  if (url.pathname === "/api/email/unsubscribe") {
+  if (action === "unsubscribe") {
     if (req.method !== "GET") { res.setHeader("Allow", "GET"); return send(res,405,{error:"Method not allowed."}); }
     const userId = validUnsubscribeToken(url.searchParams.get("token"));
     if (!userId) return htmlPage(res, "Invalid link", "This unsubscribe link is invalid. You can manage email preferences from your FINTRAX account.");
@@ -60,6 +61,26 @@ export default async function handler(req, res) {
     }
   }
 
+  if (action === "preferences") {
+    if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return send(res,405,{error:"Method not allowed."}); }
+    if (req.method === "POST" && !sameOrigin(req)) return send(res,403,{error:"Request origin rejected."});
+    const user = await currentUser(req);
+    if (!user) return send(res,401,{error:"Sign in to manage email preferences."});
+    try {
+      if (req.method === "GET") {
+        const result = await db().query("select marketing_opt_in,marketing_unsubscribed_at from private.users where id=$1",[user.id]);
+        return send(res,200,{ok:true,optIn:result.rows[0]?.marketing_opt_in===true && !result.rows[0]?.marketing_unsubscribed_at});
+      }
+      if (typeof req.body?.optIn !== "boolean") return send(res,400,{error:"Choose whether to receive FINTRAX updates."});
+      await db().query("update private.users set marketing_opt_in=$2,marketing_opted_at=case when $2 then now() else marketing_opted_at end,marketing_unsubscribed_at=case when $2 then null else now() end,updated_at=now() where id=$1",[user.id,req.body.optIn]);
+      return send(res,200,{ok:true,optIn:req.body.optIn,message:req.body.optIn?"Email updates enabled.":"You have been unsubscribed from FINTRAX updates."});
+    } catch (error) {
+      console.error("FINTRAX email preferences failed:",error instanceof Error?error.message:"unknown");
+      return send(res,503,{error:"Email preferences are temporarily unavailable."});
+    }
+  }
+
+  if (action !== "campaigns") return send(res,404,{error:"Unknown email action."});
   if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return send(res,405,{error:"Method not allowed."}); }
   if (req.method === "POST" && !sameOrigin(req)) return send(res,403,{error:"Request origin rejected."});
   const auth = await requireAdmin(req);
