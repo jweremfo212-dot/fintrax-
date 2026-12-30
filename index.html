@@ -220,7 +220,7 @@
     search.addEventListener('keydown', event => {
       if (event.key === 'Enter') {
         const value = search.value.trim();
-        if (value) window.location.href = '/company.html?symbol=' + encodeURIComponent(value);
+        if (value) window.location.href = '/company.html?q=' + encodeURIComponent(value);
       }
     });
     const links = document.querySelectorAll('.nav a');
