@@ -16,7 +16,7 @@ const pool = new Pool({
 });
 
 const sourceKey = "sec_edgar_companyfacts";
-const batchSize = 200;
+const batchSize = 100;
 const allowedForms = new Set(["10-K", "10-Q", "20-F", "40-F"]);
 const specs = [
   { key: "revenue", kind: "duration", tags: ["RevenueFromContractWithCustomerExcludingAssessedTax", "RevenueFromContractWithCustomerIncludingAssessedTax", "Revenues", "SalesRevenueNet"] },
@@ -35,11 +35,11 @@ const hash = value => createHash("sha256").update(value).digest("hex");
 
 async function fetchFacts(url) {
   let lastError;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const response = await fetch(url, {
         headers: { "User-Agent": userAgent, "Accept": "application/json" },
-        signal: AbortSignal.timeout(30000)
+        signal: AbortSignal.timeout(15000)
       });
       if (response.status === 404) return null;
       if (response.status === 429 || response.status >= 500) {
@@ -51,7 +51,7 @@ async function fetchFacts(url) {
       return await response.json();
     } catch (error) {
       lastError = error;
-      if (attempt < 3) await sleep(1000 * (attempt + 1));
+      if (attempt < 2) await sleep(1000 * (attempt + 1));
     }
   }
   throw lastError || new Error("SEC CompanyFacts request failed.");
@@ -179,6 +179,9 @@ async function main() {
     }
     recordsSeen++;
     lastProcessedCik = cik;
+    if (recordsSeen % 20 === 0) {
+      console.log(JSON.stringify({ job: "sec_companyfacts_incremental", progress: recordsSeen, batchSize }));
+    }
     await sleep(160);
   }
 
