@@ -15,8 +15,14 @@ async function getAlpaca(symbols){
  if(!key||!secret)throw new Error("Alpaca credentials are not configured.");
  const url=new URL("https://data.alpaca.markets/v2/stocks/snapshots");url.searchParams.set("symbols",symbols.join(","));url.searchParams.set("feed","iex");
  const response=await fetch(url,{headers:{"APCA-API-KEY-ID":key,"APCA-API-SECRET-KEY":secret,Accept:"application/json"},signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw new Error("Alpaca HTTP "+response.status);
- const data=await response.json();
+ const responseText=await response.text();
+ let data={};
+ try{data=responseText?JSON.parse(responseText):{};}catch{data={};}
+ if(!response.ok){
+  const providerMessage=typeof data.message==="string"?data.message:typeof data.error==="string"?data.error:"No provider error message was returned.";
+  const providerCode=typeof data.code==="number"||typeof data.code==="string"?" (code "+String(data.code).slice(0,40)+")":"";
+  throw new Error("Alpaca HTTP "+response.status+": "+providerMessage.slice(0,220)+providerCode);
+ }
  return symbols.map(symbol=>data[symbol]?quoteFromAlpaca(symbol,data[symbol]):null);
 }
 async function getTwelveData(symbols){
