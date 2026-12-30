@@ -17,6 +17,7 @@ const apiHandlers = {
   "/api/diagnostics/database": "./api/diagnostics/database.js",
   "/api/ai-analysis": "./api/ai-analysis.js",
   "/api/company": "./api/company.js",
+  "/api/company-profile": "./api/company-profile.js",
   "/api/intelligence/overview": "./api/intelligence-overview.js",
   "/api/intelligence/refresh": "./api/intelligence-refresh.js",
   "/api/market-indices": "./api/market-indices.js",
