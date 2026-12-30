@@ -74,7 +74,7 @@ export default async function handler(req,res) {
         netWorthSourceUrl:p.net_worth_source_url||null,netWorthEvidence:p.net_worth_evidence||null,
         netWorthConfidence:p.net_worth_confidence==null?null:Number(p.net_worth_confidence),
         netWorthMethodology:p.net_worth_methodology||null,trackedStakeCount:x.count,
-        trackedStakeValue:x.count?x.total:null,trackedStakeCurrency:x.currency};
+        trackedStakeValue:x.count&&x.total!==null?x.total:null,trackedStakeCurrency:x.currency};
     });
     return send(res,200,{
       generatedAt:new Date().toISOString(),
