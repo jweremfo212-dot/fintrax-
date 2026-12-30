@@ -8,6 +8,7 @@ FINTRAX is an early-stage financial research project. Its company research workf
 
 - Responsive financial dashboard; public market figures remain non-live placeholders and are labelled as such
 - Protected private market workspace with server-side Twelve Data quote retrieval for up to eight user-selected stock tickers per request, refreshed every 15 minutes
+- Protected private index endpoint at `/api/market-indices`, designed to retrieve S&P 500, Dow Jones Industrial Average, Nasdaq Composite, Nasdaq-100 and VIX snapshots from Massive; live values remain unavailable until an eligible Massive index subscription and `MASSIVE_API_KEY` are configured
 - Private quote endpoint requires the `FINTRAX_MARKET_TEST_TOKEN` header and keeps the provider API key server-side
 - Public quote API remains disabled unless `FINTRAX_MARKET_DATA_PUBLIC_DISPLAY=true` is deliberately configured after the required commercial rights are confirmed
 - Dedicated company intelligence page at `/company.html`
@@ -40,7 +41,7 @@ These limitations are part of the current implementation and should be addressed
 ## Planned development
 
 1. **Data quality:** strengthen tag mapping, fiscal-period alignment, amended filing handling, and automated tests against multiple issuers.
-2. **Private market data:** add a separate index-data provider for Dow Jones, Nasdaq Composite and S&P 500; implement real-time updates with timestamps and clear provider/feed labels when the required personal-use subscription and API credentials are available.
+2. **Private market data:** connect the existing Massive index endpoint by configuring `MASSIVE_API_KEY` after activating an eligible real-time personal-use index subscription; validate each index entitlement and implement streaming if needed.
 3. **Portfolio and accounts:** introduce authentication, watchlists, portfolio tracking, and secure user-specific data.
 4. **Advanced research:** add company comparisons, valuation tools, alerts, and relevant financial news.
 
