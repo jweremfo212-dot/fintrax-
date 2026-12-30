@@ -4,8 +4,12 @@ const pool = new Pool({ connectionString: process.env.POSTGRES_URL, ssl: process
 const key = process.env.ALPACA_API_KEY_ID;
 const secret = process.env.ALPACA_API_SECRET_KEY;
 const symbols = (process.env.FINTRAX_DAILY_PRICE_SYMBOLS || "AAPL,MSFT,NVDA,AMZN,GOOGL,META,BRK.B,LLY,AVGO,JPM,TSLA,WMT,ORCL,V,MA,XOM,COST,JNJ,HD,PG,ABBV,KO,CRM,BAC,AMD,NFLX,ADBE,CVX,PEP,MRK,LIN,CSCO,ACN,MCD,IBM,GE,DIS,QCOM,INTC,AMAT,TXN,UBER,PLTR,SHOP").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
-const date = new Date().toISOString().slice(0,10);
+const now = new Date();
+const date = now.toISOString().slice(0,10);
+const weekday = now.getUTCDay();
+const utcMinutes = now.getUTCHours()*60 + now.getUTCMinutes();
 if (!process.env.POSTGRES_URL) throw new Error("POSTGRES_URL is required.");
+if (weekday === 0 || weekday === 6 || utcMinutes < 22*60+15) { console.log("Daily closing-price ingestion waits until after the US market close on a weekday (22:15 UTC or later)."); await pool.end(); process.exit(0); }
 if (!key || !secret) { console.log("Daily closing prices skipped: Alpaca credentials are not configured."); await pool.end(); process.exit(0); }
 const client = await pool.connect();
 try {
