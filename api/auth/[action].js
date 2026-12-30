@@ -1,6 +1,6 @@
 import {
   db, send, method, sameOrigin, normalizeEmail, passwordHash, verifyPassword,
-  randomCode, codeHash, sendVerificationEmail, createSession, sessionCookie,
+  randomCode, codeHash, sendVerificationEmail, sendNewUserAdminAlert, createSession, sessionCookie,
   clearSessionCookie, readCookie, tokenHash, randomToken, sendResetEmail, rateLimit, currentUser
 } from "../../lib/auth.js";
 
@@ -28,6 +28,7 @@ export default async function handler(req, res) {
     try {
       await client.query("begin");
       const existing=await client.query("select id,account_status,email_verified_at from private.users where lower(email)=lower($1) for update",[email]);
+      const isNewAccount = !existing.rowCount;
       if(existing.rowCount && existing.rows[0].email_verified_at){await client.query("rollback");return send(res,409,{error:"An account with this email already exists. Sign in or use password recovery."});}
       const hash=await passwordHash(password); let userId;
       if(existing.rowCount){userId=existing.rows[0].id;await client.query("update private.users set full_name=$1,password_hash=$2,account_status='pending',marketing_opt_in=$3,marketing_opted_at=case when $3 then now() else null end,marketing_unsubscribed_at=null,updated_at=now() where id=$4",[fullName,hash,marketingOptIn,userId]);await client.query("update private.email_verification_codes set consumed_at=now() where user_id=$1 and consumed_at is null",[userId]);}
@@ -35,6 +36,7 @@ export default async function handler(req, res) {
       const code=randomCode();
       await client.query("insert into private.email_verification_codes(user_id,code_hash,expires_at) values($1,$2,now()+interval '10 minutes')",[userId,codeHash(userId,code)]);
       await client.query("commit");
+      if (isNewAccount) { try { await sendNewUserAdminAlert({ name: fullName, email, createdAt: new Date().toISOString() }); } catch (alertError) { console.error("FINTRAX new-user admin alert failed:", alertError instanceof Error ? alertError.message : "unknown"); } }
       try {await sendVerificationEmail(email,fullName,code);} catch(mailError){console.error("FINTRAX verification email failed:",mailError instanceof Error?mailError.message:"unknown");return send(res,503,{error:"Your account is saved as pending, but the verification email could not be sent. Check FINTRAX mail configuration and use resend code."});}
       return send(res,201,{ok:true,message:"Verification code sent. Check your inbox and spam folder.",email});
     } catch(error){await client.query("rollback").catch(()=>{});console.error("FINTRAX registration failed:",error instanceof Error?error.message:"unknown");return send(res,500,{error:"Registration could not be completed. Please try again."});}
