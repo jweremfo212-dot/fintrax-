@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="FINTRAX company intelligence — explore SEC-reported company fundamentals.">
+  <title>Company Intelligence — FINTRAX</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080e18;--surface:#101a29;--line:#24344a;--text:#edf3fc;--muted:#91a2ba;--accent:#54d6a0;--warn:#e4bd72}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}
+    a{color:var(--accent);text-decoration:none}.shell{max-width:1050px;margin:auto;padding:28px 20px 50px}
+    header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+    .brand{font-size:23px;font-weight:850;letter-spacing:2px}.brand span{color:var(--accent)}.back{font-size:12px;color:var(--muted)}
+    .eyebrow{margin-top:30px;color:var(--muted);font-size:10px;letter-spacing:1.6px;font-weight:700}
+    h1{font-size:clamp(26px,5vw,38px);margin:7px 0}.lead{color:var(--muted);margin:0 0 22px}
+    form{display:flex;gap:9px;max-width:560px}.input{flex:1;min-width:0;padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+    button{padding:0 18px;border:0;border-radius:9px;background:var(--accent);color:#07140e;font-weight:800;cursor:pointer}
+    .status{margin:16px 0;color:var(--muted);font-size:12px;min-height:20px}.profile{display:none;margin-top:22px}
+    .company{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:13px}
+    .company h2{margin:0;font-size:23px}.meta{margin-top:5px;color:var(--muted);font-size:11px}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:13px}
+    .metric{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:11px;min-width:0}
+    .metric label{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;margin-top:7px;font-size:19px;overflow-wrap:anywhere}
+    .metric small{color:var(--muted);font-size:10px}.section{margin-top:25px}.section h3{font-size:15px;margin:0 0 10px}
+    .tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+    table{width:100%;border-collapse:collapse;min-width:520px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:11px}th{color:var(--muted);font-size:9px;letter-spacing:.8px}
+    tr:last-child td{border:0}.notice{margin-top:22px;padding:13px;border:1px solid #5a4b2c;border-radius:9px;background:#211b11;color:#dfc58f;font-size:10px}
+    .source{margin-top:13px;color:var(--muted);font-size:10px}.error{color:#ff9aa5}
+    @media(max-width:650px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.shell{padding:20px 14px 35px}form{gap:7px}button{padding:0 13px}}
+  </style>
+</head>
+<body><main class="shell">
+  <header><a class="brand" href="/">FIN<span>TRAX</span></a><a class="back" href="/">← Dashboard</a></header>
+  <div class="eyebrow">RESEARCH / COMPANY INTELLIGENCE</div>
+  <h1>Understand the business behind the ticker.</h1>
+  <p class="lead">Explore reported financial statements and calculated fundamentals for US-listed companies.</p>
+  <form id="lookup"><input class="input" id="symbol" maxlength="10" autocomplete="off" placeholder="Enter ticker, e.g. AAPL" aria-label="Stock ticker" required><button type="submit">Research</button></form>
+  <div class="status" id="status" role="status">Search a ticker to retrieve its SEC-reported company facts.</div>
+  <section class="profile" id="profile" aria-live="polite">
+    <div class="company"><h2 id="company-name"></h2><div class="meta" id="company-meta"></div></div>
+    <div class="section"><h3>Profitability and returns</h3><div class="grid" id="ratios"></div></div>
+    <div class="section"><h3>Reported financial facts</h3><div class="tablebox"><table><thead><tr><th>METRIC</th><th>VALUE</th><th>PERIOD END</th><th>SEC TAG</th></tr></thead><tbody id="facts"></tbody></table></div></div>
+    <div class="source" id="source"></div>
+  </section>
+  <div class="notice"><strong>Data interpretation:</strong> These are reported accounting facts, not live prices. SEC company facts can use different accounting tags across issuers, so missing values are shown as unavailable rather than estimated. Ratios are calculated from the reported values shown and are not investment recommendations.</div>
+</main>
+<script>
+const form=document.getElementById("lookup"),statusEl=document.getElementById("status"),profile=document.getElementById("profile");
+const money=v=>v==null?"Unavailable":new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:2}).format(v);
+const pct=v=>v==null?"Unavailable":(v*100).toFixed(2)+"%";
+function factRow(label,item){return "<tr><td>"+label+"</td><td>"+(item?money(item.value):"Unavailable")+"</td><td>"+(item?item.end:"—")+"</td><td>"+(item?item.tag:"—")+"</td></tr>"}
+form.addEventListener("submit",async event=>{
+ event.preventDefault();const symbol=document.getElementById("symbol").value.trim().toUpperCase();
+ statusEl.className="status";statusEl.textContent="Retrieving SEC company facts…";profile.style.display="none";
+ try{
+  const response=await fetch("/api/company?symbol="+encodeURIComponent(symbol));const data=await response.json();
+  if(!response.ok)throw new Error(data.error||"Company lookup failed.");
+  document.getElementById("company-name").textContent=data.company.name;
+  document.getElementById("company-meta").textContent=data.company.ticker+" · CIK "+data.company.cik+" · Source: "+data.company.source;
+  const ratios=[["Net profit margin",data.ratios.netProfitMargin],["Operating margin",data.ratios.operatingMargin],["Return on equity",data.ratios.returnOnEquity],["Long-term debt / equity",data.ratios.longTermDebtToEquity]];
+  document.getElementById("ratios").innerHTML=ratios.map(([label,value])=>'<div class="metric"><label>'+label+'</label><strong>'+pct(value)+'</strong><small>Calculated from reported facts</small></div>').join("");
+  const all=[["Revenue",data.annual.revenue],["Net income",data.annual.netIncome],["Operating income",data.annual.operatingIncome],["Total assets",data.balance.assets],["Total liabilities",data.balance.liabilities],["Stockholders’ equity",data.balance.equity],["Long-term debt",data.balance.longTermDebt]];
+  document.getElementById("facts").innerHTML=all.map(([label,item])=>factRow(label,item)).join("");
+  document.getElementById("source").textContent=data.methodology+" Retrieved "+new Date(data.retrievedAt).toLocaleString()+".";
+  profile.style.display="block";statusEl.textContent="Company facts loaded.";
+ }catch(error){statusEl.className="status error";statusEl.textContent=error.message}
+});
+</script></body></html>
