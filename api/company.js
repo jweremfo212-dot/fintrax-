@@ -56,7 +56,7 @@ function annualRecords(fact) {
 function instantRecords(fact) {
   const byEnd = new Map();
   for (const item of usdEntries(fact)) {
-    if (!FORMS.has(item.form) || item.start) continue;
+    if (!["10-K", "20-F", "40-F"].includes(item.form) || item.start) continue;
     const current = byEnd.get(item.end);
     const score = item.form === "10-K" || item.form === "20-F" || item.form === "40-F" ? 2 : 0;
     const currentScore = current ? (current.form === "10-K" || current.form === "20-F" || current.form === "40-F" ? 2 : 0) : -1;
