@@ -1,8 +1,8 @@
 name: FINTRAX Intelligence Refresh
 
+# Scheduled ingestion now runs through Supabase Cron. Keep this workflow
+# available for deliberate manual recovery only; do not run a duplicate schedule.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
