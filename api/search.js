@@ -29,6 +29,132 @@ const PRIVATE_COMPANIES = [
     status: "private",
     source: "https://stripe.com/",
     sourceLabel: "Stripe"
+  },
+  {
+    slug: "bytedance",
+    name: "ByteDance",
+    description: "Technology company operating digital content, social media and enterprise software products.",
+    sector: "Internet / technology",
+    status: "private",
+    source: "https://www.bytedance.com/",
+    sourceLabel: "ByteDance"
+  },
+  {
+    slug: "revolut",
+    name: "Revolut",
+    description: "Financial technology company offering digital banking, payments and financial services.",
+    sector: "Financial technology",
+    status: "private",
+    source: "https://www.revolut.com/",
+    sourceLabel: "Revolut"
+  },
+  {
+    slug: "canva",
+    name: "Canva",
+    description: "Visual communication and design software platform.",
+    sector: "Design software",
+    status: "private",
+    source: "https://www.canva.com/",
+    sourceLabel: "Canva"
+  },
+  {
+    slug: "perplexity",
+    name: "Perplexity",
+    description: "AI-powered answer engine and search technology company.",
+    sector: "Artificial intelligence",
+    status: "private",
+    source: "https://www.perplexity.ai/",
+    sourceLabel: "Perplexity"
+  },
+  {
+    slug: "mistral-ai",
+    name: "Mistral AI",
+    description: "AI company developing foundation models and enterprise AI products.",
+    sector: "Artificial intelligence",
+    status: "private",
+    source: "https://mistral.ai/",
+    sourceLabel: "Mistral AI"
+  },
+  {
+    slug: "anduril",
+    name: "Anduril Industries",
+    description: "Defense technology company developing autonomous systems and software-defined defense products.",
+    sector: "Defense technology",
+    status: "private",
+    source: "https://www.anduril.com/",
+    sourceLabel: "Anduril"
+  },
+  {
+    slug: "plaid",
+    name: "Plaid",
+    description: "Financial technology platform connecting applications with consumers' financial accounts.",
+    sector: "Financial technology",
+    status: "private",
+    source: "https://plaid.com/",
+    sourceLabel: "Plaid"
+  },
+  {
+    slug: "discord",
+    name: "Discord",
+    description: "Communications platform for communities, friends and gaming groups.",
+    sector: "Communications software",
+    status: "private",
+    source: "https://discord.com/",
+    sourceLabel: "Discord"
+  },
+  {
+    slug: "epic-games",
+    name: "Epic Games",
+    description: "Interactive entertainment and game-development technology company.",
+    sector: "Interactive entertainment",
+    status: "private",
+    source: "https://www.epicgames.com/",
+    sourceLabel: "Epic Games"
+  },
+  {
+    slug: "deepseek",
+    name: "DeepSeek",
+    description: "AI research and model-development company.",
+    sector: "Artificial intelligence",
+    status: "private",
+    source: "https://www.deepseek.com/",
+    sourceLabel: "DeepSeek"
+  },
+  {
+    slug: "cognition",
+    name: "Cognition",
+    description: "AI software company developing autonomous software engineering systems.",
+    sector: "Artificial intelligence",
+    status: "private",
+    source: "https://www.cognition.ai/",
+    sourceLabel: "Cognition"
+  },
+  {
+    slug: "ramp",
+    name: "Ramp",
+    description: "Corporate finance platform for spend management, payments and financial operations.",
+    sector: "Financial technology",
+    status: "private",
+    source: "https://ramp.com/",
+    sourceLabel: "Ramp"
+  },
+  {
+    slug: "neuralink",
+    name: "Neuralink",
+    description: "Neurotechnology company developing brain-computer interface systems.",
+    sector: "Neurotechnology",
+    status: "private",
+    source: "https://neuralink.com/",
+    sourceLabel: "Neuralink"
+  },
+  {
+    slug: "blue-origin",
+    name: "Blue Origin",
+    description: "Aerospace company developing reusable launch vehicles and space systems.",
+    sector: "Aerospace",
+    status: "private",
+    source: "https://www.blueorigin.com/",
+    sourceLabel: "Blue Origin"
   }
 ];
 
