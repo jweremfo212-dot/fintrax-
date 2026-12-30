@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     return send(res,500,{error:"The campaign could not be prepared."});
   } finally { client.release(); }
 
-  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  const host = "fintrax-zfue.onrender.com";
   let sent = 0, failed = 0;
   for (const recipient of recipients) {
     try {
