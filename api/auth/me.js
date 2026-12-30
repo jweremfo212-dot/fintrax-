@@ -1,4 +1,4 @@
-import { send, method, currentUser } from "./_lib.js";
+import { send, method, currentUser } from "../../lib/auth.js";
 
 export default async function handler(req, res) {
   if (!method(req, res, "GET")) return;
