@@ -1,297 +1,90 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="FINTRAX — a financial intelligence workspace for US markets, company research and portfolio tracking.">
-  <title>FINTRAX — Financial Intelligence</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #080e18; --surface: #101a29; --surface-raised: #142236;
-      --line: #24344a; --text: #edf3fc; --muted: #91a2ba;
-      --accent: #54d6a0; --accent-soft: #112b25; --warning: #e4bd72;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.55 Inter, ui-sans-serif, system-ui, sans-serif; }
-    a { color: inherit; }
-    .app { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0,1fr); }
-    .sidebar { position: sticky; top: 0; height: 100vh; padding: 26px 18px; background: #0b1320; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
-    .logo { font-size: 24px; font-weight: 850; letter-spacing: 2px; }
-    .logo span { color: var(--accent); }
-    .tagline { margin: 2px 0 32px; color: var(--muted); font-size: 9px; letter-spacing: 2px; }
-    .nav-heading { margin: 22px 10px 8px; color: #71839c; font-size: 10px; font-weight: 750; letter-spacing: 1.5px; }
-    .nav a { display: flex; gap: 11px; align-items: center; margin: 3px 0; padding: 10px 12px; border-radius: 9px; color: #aab9cd; text-decoration: none; font-size: 13px; }
-    .nav a:hover, .nav a.active { background: #17273a; color: #fff; }
-    .nav a.active { box-shadow: inset 2px 0 var(--accent); }
-    .nav-icon { width: 18px; color: var(--accent); text-align: center; }
-    .sidebar-note { margin-top: auto; padding: 14px; border: 1px solid var(--line); border-radius: 11px; color: var(--muted); font-size: 11px; }
-    .sidebar-note strong { display: block; margin-top: 10px; color: var(--warning); font-size: 9px; letter-spacing: 1px; }
-    .main { width: 100%; max-width: 1500px; margin: 0 auto; padding: 30px clamp(18px,3vw,46px) 24px; min-width: 0; }
-    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-    .eyebrow { color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
-    h1 { margin: 5px 0 0; font-size: clamp(24px,3vw,31px); letter-spacing: -.7px; }
-    .environment { padding: 7px 11px; border: 1px solid #365443; border-radius: 99px; background: #10251e; color: var(--accent); font-size: 10px; white-space: nowrap; }
-    .intro { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 23px 0 20px; }
-    .intro h2 { margin: 0; font-size: 17px; }
-    .intro p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
-    .search-wrap { width: min(330px,100%); }
-    .search-wrap label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 10px; }
-    .search { width: 100%; padding: 11px 13px; border: 1px solid var(--line); border-radius: 9px; outline: none; background: var(--surface); color: var(--text); }
-    .search:focus { border-color: var(--accent); }
-    .section { margin-top: 27px; }
-    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 12px; }
-    .section-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.2px; }
-    .section-heading p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
-    .section-meta { color: var(--muted); font-size: 10px; text-align: right; }
-    .cards { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
-    .card, .panel { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
-    .card { padding: 16px; }
-    .card-label { color: var(--muted); font-size: 11px; }
-    .card-value { margin: 8px 0 3px; font-size: clamp(18px,2vw,23px); font-weight: 750; letter-spacing: -.5px; }
-    .card-change { font-size: 10px; }
-    .positive { color: var(--accent); } .negative { color: #ff8796; }
-    .layout-main { display: grid; grid-template-columns: minmax(0,1.55fr) minmax(280px,1fr); gap: 14px; }
-    .panel { padding: 17px; }
-    .panel-title { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 13px; }
-    .panel-title h3 { margin: 0; font-size: 14px; }
-    .panel-title span { color: var(--muted); font-size: 10px; }
-    .chart { display: block; width: 100%; height: 205px; }
-    .chart-caption { margin-top: 7px; color: var(--muted); font-size: 10px; }
-    .watch-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #202e41; }
-    .watch-row:last-child { border-bottom: 0; }
-    .symbol { font-weight: 750; font-size: 12px; }
-    .company-name { color: var(--muted); font-size: 10px; }
-    .quote { text-align: right; font-size: 12px; font-weight: 650; }
-    .quote-change { display: block; margin-top: 2px; font-size: 10px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
-    th { color: #8294ad; font-size: 9px; font-weight: 700; letter-spacing: .8px; }
-    td, th { padding: 12px 9px; border-bottom: 1px solid #202e41; }
-    td { font-size: 11px; }
-    tbody tr:last-child td { border-bottom: 0; }
-    .company-cell strong { display: block; font-size: 11px; }
-    .company-cell span { color: var(--muted); font-size: 10px; }
-    .tag { display: inline-block; padding: 3px 7px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 9px; }
-    .lower-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-    .empty-state { padding: 19px; border: 1px dashed #34465f; border-radius: 10px; text-align: center; }
-    .empty-state strong { display: block; font-size: 12px; }
-    .empty-state p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
-    .research-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
-    .research-link { display: block; padding: 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-raised); text-decoration: none; }
-    .research-link:hover { border-color: #547493; }
-    .research-link strong { display: block; font-size: 11px; }
-    .research-link span { color: var(--muted); font-size: 10px; }
-    .notice { margin-top: 25px; padding: 12px 14px; border: 1px solid #5a4b2c; border-radius: 10px; background: #211b11; color: #dfc58f; font-size: 10px; }
-    .footer { padding: 20px 0 5px; color: #718198; font-size: 9px; text-align: center; }
-    @media (max-width: 1050px) { .cards { grid-template-columns: repeat(2,minmax(0,1fr)); } .layout-main { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) {
-      .app { display: block; }
-      .sidebar { position: static; width: 100%; height: auto; padding: 13px 15px 10px; border-right: 0; border-bottom: 1px solid var(--line); }
-      .logo { font-size: 20px; } .tagline { margin: 0 0 9px; font-size: 8px; }
-      .nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 3px; }
-      .nav-heading, .sidebar-note { display: none; }
-      .nav a { flex: 0 0 auto; padding: 8px 10px; font-size: 11px; }
-      .nav-icon { display: none; }
-      .main { padding: 19px 13px 18px; }
-      .topbar { padding-bottom: 16px; }
-      .intro { display: block; padding: 18px 0 15px; }
-      .search-wrap { width: 100%; margin-top: 14px; }
-      .cards { gap: 8px; }
-      .card { padding: 12px; }
-      .card-value { font-size: 18px; }
-      .section { margin-top: 23px; }
-      .panel { padding: 13px; }
-      .lower-grid { grid-template-columns: 1fr; }
-      .section-heading { align-items: start; }
-      .section-meta { max-width: 125px; }
-    }
-    @media (max-width: 390px) { .environment { font-size: 9px; padding: 6px 8px; } .research-list { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="FINTRAX — premium financial intelligence, company research and market monitoring.">
+<title>FINTRAX — Financial Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#101a2a;--panel2:#132238;--line:rgba(154,181,213,.14);--text:#edf4ff;--muted:#91a2ba;--green:#62e6b0;--green2:#a0f2d0;--blue:#76aaff;--amber:#e9c27c;--red:#ff8e9b;--r:20px;--shadow:0 18px 60px rgba(0,0,0,.24)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:28px}body{margin:0;background:radial-gradient(ellipse at 78% -15%,rgba(35,107,100,.22),transparent 36%),radial-gradient(ellipse at 0% 42%,rgba(42,79,137,.12),transparent 34%),var(--bg);color:var(--text);font:14px/1.6 Manrope,system-ui,sans-serif}a{color:inherit;text-decoration:none}button,input{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}.sidebar{position:sticky;top:0;height:100vh;padding:27px 18px 20px;background:rgba(9,16,28,.88);border-right:1px solid var(--line);backdrop-filter:blur(18px);display:flex;flex-direction:column;z-index:5}
+.brand{display:flex;align-items:center;gap:11px;padding:3px 10px}.brand-mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#79f0c1,#258f79);display:grid;place-items:center;color:#062019;font-weight:900;font-size:17px;box-shadow:0 7px 25px rgba(80,220,166,.2)}.brand-name{font-size:21px;font-weight:800;letter-spacing:2px}.brand-name span{color:var(--green)}.tagline{padding:3px 10px 0;color:#7589a4;font:9px 'DM Mono',monospace;letter-spacing:2.4px}
+.nav-label{margin:31px 11px 9px;color:#647891;font:10px 'DM Mono',monospace;letter-spacing:1.6px}.nav{display:grid;gap:5px}.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid transparent;border-radius:12px;color:#a7b7cc;font-size:12px;font-weight:650;transition:.2s}.nav a:hover{background:rgba(255,255,255,.04);color:#fff}.nav a.active{background:linear-gradient(100deg,rgba(98,230,176,.14),rgba(98,230,176,.035));border-color:rgba(98,230,176,.18);color:#eafff6;box-shadow:inset 3px 0 var(--green)}.nav-icon{width:18px;height:18px;display:grid;place-items:center;color:var(--green);font-size:16px}.side-bottom{margin-top:auto;padding:15px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(22,43,62,.8),rgba(14,25,40,.7))}.side-bottom small{display:block;color:var(--green);font:9px 'DM Mono',monospace;letter-spacing:1.3px}.side-bottom p{margin:7px 0 0;color:var(--muted);font-size:11px}
+.main{width:100%;max-width:1600px;margin:auto;padding:25px clamp(20px,3.4vw,52px) 35px;min-width:0}.topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:3px 0 22px;border-bottom:1px solid var(--line)}.crumb{color:#8497b0;font:10px 'DM Mono',monospace;letter-spacing:1.7px}.top-actions{display:flex;align-items:center;gap:10px}.status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid rgba(233,194,124,.24);border-radius:30px;background:rgba(233,194,124,.07);color:#e9cc98;font-size:10px;font-weight:700}.status-dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px rgba(233,194,124,.6)}
+.hero{position:relative;overflow:hidden;margin:27px 0 24px;padding:clamp(24px,4vw,45px);border:1px solid rgba(117,157,190,.2);border-radius:26px;background:linear-gradient(115deg,rgba(18,40,58,.97),rgba(14,29,47,.94) 52%,rgba(13,39,43,.9));box-shadow:var(--shadow)}.hero:before{content:"";position:absolute;width:420px;height:420px;right:-110px;top:-230px;border-radius:50%;background:radial-gradient(circle,rgba(87,226,175,.22),rgba(87,226,175,0) 68%);pointer-events:none}.hero:after{content:"";position:absolute;width:280px;height:280px;right:12%;bottom:-245px;border:1px solid rgba(98,230,176,.15);border-radius:50%;box-shadow:0 0 0 28px rgba(98,230,176,.025),0 0 0 58px rgba(98,230,176,.02)}.hero-inner{position:relative;z-index:1;max-width:760px}.kicker{display:flex;align-items:center;gap:9px;color:var(--green);font:10px 'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase}.kicker:before{content:"";width:23px;height:1px;background:var(--green)}h1{margin:15px 0 12px;font-size:clamp(32px,5vw,58px);line-height:1.08;letter-spacing:-2.8px;font-weight:800}h1 em{font-style:normal;color:var(--green)}.hero-copy{max-width:630px;margin:0;color:#aabbd0;font-size:14px;line-height:1.85}.hero-bottom{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:25px}.primary-link,.secondary-link{display:inline-flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;font-size:11px;font-weight:800;transition:.2s}.primary-link{background:var(--green);color:#062019;box-shadow:0 8px 25px rgba(98,230,176,.17)}.primary-link:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(98,230,176,.24)}.secondary-link{border:1px solid rgba(184,205,229,.2);background:rgba(255,255,255,.035);color:#d9e6f5}.secondary-link:hover{border-color:rgba(98,230,176,.4)}
+.section{margin-top:27px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:14px}.section-title{margin:0;font-size:16px;letter-spacing:-.4px}.section-sub{margin:4px 0 0;color:var(--muted);font-size:11px}.section-meta{color:#8093ad;font:10px 'DM Mono',monospace;text-align:right}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{position:relative;overflow:hidden;min-width:0;padding:17px 18px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,rgba(20,34,53,.95),rgba(14,25,40,.94));box-shadow:0 10px 30px rgba(0,0,0,.1)}.metric:after{content:"";position:absolute;width:90px;height:90px;right:-45px;top:-52px;border-radius:50%;background:rgba(98,230,176,.06)}.metric-top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#9bacc1;font-size:10px}.metric-symbol{display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:rgba(98,230,176,.09);color:var(--green);font-size:13px}.metric-value{margin:11px 0 3px;color:#f3f7ff;font-size:clamp(20px,2.2vw,27px);font-weight:800;letter-spacing:-1px}.metric-note{color:#7488a2;font-size:9px}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:14px}.panel{min-width:0;padding:19px;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(17,29,46,.96),rgba(12,22,36,.96));box-shadow:0 12px 35px rgba(0,0,0,.1)}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}.panel-head h3{margin:0;font-size:13px;letter-spacing:-.2px}.panel-head span{color:#8194ae;font:9px 'DM Mono',monospace;letter-spacing:1px}.feed-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.quote-card{padding:14px;border:1px solid rgba(148,174,204,.13);border-radius:14px;background:rgba(24,41,63,.62)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.quote-name{color:#c4d2e3;font-size:10px;font-weight:700}.quote-ticker{color:#7f94af;font:9px 'DM Mono',monospace}.quote-price{margin:10px 0 2px;font-size:22px;font-weight:800;letter-spacing:-.8px}.quote-state{color:#8497b0;font-size:9px}.quote-state:before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#6b7c91}.feed-foot{margin:12px 0 0;color:#8193aa;font-size:10px;line-height:1.7}
+.research-panel{display:flex;flex-direction:column;gap:9px}.research-tile{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid rgba(148,174,204,.13);border-radius:13px;background:rgba(23,39,59,.58);transition:.2s}.research-tile:hover{transform:translateX(3px);border-color:rgba(98,230,176,.32);background:rgba(30,55,70,.7)}.tile-icon{flex:0 0 35px;width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:rgba(98,230,176,.1);color:var(--green);font-size:16px}.tile-copy{min-width:0;flex:1}.tile-copy strong{display:block;font-size:11px}.tile-copy span{display:block;color:#8799b0;font-size:9px}.tile-arrow{color:#7890aa;font-size:16px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.feature-panel{position:relative;overflow:hidden;min-height:160px}.feature-panel h3{margin:0 0 6px;font-size:14px}.feature-panel p{max-width:450px;margin:0;color:var(--muted);font-size:11px}.feature-panel .feature-icon{position:absolute;right:20px;bottom:12px;color:rgba(98,230,176,.14);font-size:75px;font-weight:800;line-height:1}
+.notice{margin-top:25px;padding:13px 16px;border:1px solid rgba(233,194,124,.2);border-radius:13px;background:rgba(76,57,27,.16);color:#c9b88f;font-size:10px;line-height:1.7}.notice strong{color:#f0d49a}.footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:23px 2px 4px;color:#657992;font:9px 'DM Mono',monospace;letter-spacing:.6px}
+.search-wrap{display:flex;gap:8px;margin-top:15px;max-width:500px}.search{min-width:0;flex:1;padding:12px 14px;border:1px solid rgba(156,181,211,.2);border-radius:11px;outline:none;background:rgba(5,13,24,.5);color:var(--text);font-size:12px}.search:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(98,230,176,.08)}.search-btn{padding:0 16px;border:0;border-radius:11px;background:var(--green);color:#062019;font-size:11px;font-weight:800;cursor:pointer}
+@media(max-width:1100px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-main{grid-template-columns:1fr}.sidebar{width:220px}.app{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:700px){.app{display:block}.sidebar{position:sticky;top:0;width:100%;height:auto;padding:11px 13px 9px;border-right:0;border-bottom:1px solid var(--line);background:rgba(8,14,24,.94)}.brand{padding:0 3px;gap:8px}.brand-mark{width:29px;height:29px;border-radius:9px;font-size:14px}.brand-name{font-size:18px}.tagline{padding:0 3px;font-size:8px}.nav-label,.side-bottom{display:none}.nav{display:flex;gap:5px;overflow-x:auto;margin-top:10px;padding-bottom:2px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}.nav a{flex:0 0 auto;padding:8px 10px;font-size:10px;white-space:nowrap}.nav-icon{display:none}.main{padding:16px 13px 25px}.topbar{padding-bottom:14px}.crumb{font-size:8px;letter-spacing:1px}.status-pill{font-size:9px;padding:7px 9px}.hero{margin:17px 0 20px;padding:24px 20px;border-radius:20px}h1{font-size:36px;letter-spacing:-1.8px}.hero-copy{font-size:12px}.hero-bottom{margin-top:20px}.metrics{gap:8px}.metric{padding:13px}.metric-value{font-size:21px}.section{margin-top:23px}.panel{padding:14px}.split{grid-template-columns:1fr}.section-head{align-items:start}.section-meta{max-width:115px}.feed-grid{gap:8px}.quote-card{padding:12px}.quote-price{font-size:19px}.footer{font-size:8px}}
+@media(max-width:380px){.status-pill{max-width:155px;white-space:normal}.metrics{grid-template-columns:1fr 1fr}.hero h1{font-size:32px}.primary-link,.secondary-link{padding:10px 12px}.feed-grid{grid-template-columns:1fr 1fr}}
+</style>
 </head>
 <body>
-  <div class="app">
-    <aside class="sidebar">
-      <div class="logo">FIN<span>TRAX</span></div>
-      <div class="tagline">FINANCIAL INTELLIGENCE</div>
-      <nav class="nav" aria-label="Main navigation">
-        <div class="nav-heading">WORKSPACE</div>
-        <a class="active" href="#overview"><span class="nav-icon">▦</span>Overview</a>
-        <a href="#markets"><span class="nav-icon">⌁</span>Markets</a>
-        <a href="/company.html"><span class="nav-icon">▤</span>Companies</a>
-        <a href="#portfolio"><span class="nav-icon">◉</span>Portfolio</a>
-        <div class="nav-heading">RESEARCH</div>
-        <a href="#compare"><span class="nav-icon">⇄</span>Compare companies</a>
-        <a href="#watchlist"><span class="nav-icon">☆</span>Watchlist</a>
-        <a href="#research"><span class="nav-icon">⌕</span>Research centre</a>
-      </nav>
-      <div class="sidebar-note">A structured workspace for understanding markets and businesses.<strong>EARLY DEVELOPMENT PREVIEW</strong></div>
-    </aside>
-
-    <main class="main" id="overview">
-      <header class="topbar">
-        <div><div class="eyebrow">FINANCIAL INTELLIGENCE / UNITED STATES</div><h1>Overview</h1></div>
-        <div class="environment">● Market-data testing · public quotes off</div>
-      </header>
-
-      <section class="intro" aria-label="Dashboard introduction">
-        <div><h2>Your financial research workspace</h2><p>Research US-listed companies, review available financial information and organise your market watch.</p></div>
-        <div class="search-wrap"><label for="search">QUICK COMPANY LOOKUP</label><input class="search" id="search" placeholder="Enter a ticker, e.g. AAPL"></div>
-      </section>
-
-      <section class="section" id="markets">
-        <div class="section-heading"><div><h2>Market watch</h2><p>Latest available quotes for selected US-listed companies. Data timing depends on the provider plan.</p></div><div class="section-meta">Provider quotes · USD</div></div>
-        <div class="cards" id="live-market-cards">
-          <article class="card"><div class="card-label">Apple · AAPL</div><div class="card-value" data-quote-price="AAPL">—</div><div class="card-change" data-quote-change="AAPL">Waiting for market feed</div></article>
-          <article class="card"><div class="card-label">NVIDIA · NVDA</div><div class="card-value" data-quote-price="NVDA">—</div><div class="card-change" data-quote-change="NVDA">Waiting for market feed</div></article>
-          <article class="card"><div class="card-label">Microsoft · MSFT</div><div class="card-value" data-quote-price="MSFT">—</div><div class="card-change" data-quote-change="MSFT">Waiting for market feed</div></article>
-          <article class="card"><div class="card-label">Amazon · AMZN</div><div class="card-value" data-quote-price="AMZN">—</div><div class="card-change" data-quote-change="AMZN">Waiting for market feed</div></article>
-        </div>
-        <div id="market-feed-status" class="chart-caption" role="status" aria-live="polite">Connecting to FINTRAX market-data service…</div>
-      </section>
-
-      <section class="section" aria-label="Market activity and watchlist">
-        <div class="section-heading"><div><h2>Market activity</h2><p>A visual overview alongside the companies you follow.</p></div></div>
-        <div class="layout-main">
-          <article class="panel">
-            <div class="panel-title"><h3>Historical market activity</h3><span>DATA FEED</span></div>
-            <div class="empty-state"><strong>Historical price series are not connected yet.</strong><p>FINTRAX will add historical candles and selectable time ranges after the quote feed and data licensing are configured.</p></div>
-            <div class="chart-caption">Historical OHLCV data is a separate integration; no synthetic price series is displayed.</div>
-          </article>
-
-          <article class="panel" id="watchlist">
-            <div class="panel-title"><h3>Watchlist</h3><span>Latest quotes · 4 symbols</span></div>
-            <div id="live-watchlist">
-              <div class="watch-row"><div><div class="symbol">NVDA</div><div class="company-name">NVIDIA Corporation</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
-              <div class="watch-row"><div><div class="symbol">AAPL</div><div class="company-name">Apple Inc.</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
-              <div class="watch-row"><div><div class="symbol">MSFT</div><div class="company-name">Microsoft Corporation</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
-              <div class="watch-row"><div><div class="symbol">AMZN</div><div class="company-name">Amazon.com, Inc.</div></div><div class="quote">—<span class="quote-change">Awaiting feed</span></div></div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section class="section" id="companies">
-        <div class="section-heading"><div><h2>Company monitor</h2><p>Selected companies awaiting an authorised public quote feed.</p></div><div class="section-meta">Provider quotes · 15-minute refresh when enabled</div></div>
-        <article class="panel table-wrap">
-          <table>
-            <thead><tr><th>COMPANY</th><th>LAST PRICE</th><th>DAILY CHANGE</th><th>LIST STATUS</th></tr></thead>
-            <tbody id="live-company-rows">
-              <tr><td class="company-cell"><strong>NVIDIA</strong><span>NVDA · Technology</span></td><td data-table-price="NVDA">—</td><td data-table-change="NVDA">Awaiting feed</td><td><span class="tag">Watchlist</span></td></tr>
-              <tr><td class="company-cell"><strong>Apple</strong><span>AAPL · Technology</span></td><td data-table-price="AAPL">—</td><td data-table-change="AAPL">Awaiting feed</td><td><span class="tag">Watchlist</span></td></tr>
-              <tr><td class="company-cell"><strong>Microsoft</strong><span>MSFT · Technology</span></td><td data-table-price="MSFT">—</td><td data-table-change="MSFT">Awaiting feed</td><td><span class="tag">Watchlist</span></td></tr>
-              <tr><td class="company-cell"><strong>Amazon</strong><span>AMZN · Consumer discretionary</span></td><td data-table-price="AMZN">—</td><td data-table-change="AMZN">Awaiting feed</td><td><span class="tag">Watchlist</span></td></tr>
-            </tbody>
-          </table>
-        </article>
-      </section>
-
-      <section class="section lower-grid">
-        <article class="panel" id="portfolio">
-          <div class="panel-title"><h3>Portfolio</h3><span>PERSONAL WORKSPACE</span></div>
-          <div class="empty-state"><strong>Portfolio tracking is not connected yet.</strong><p>Account creation, holdings, cost basis and performance tracking will be added in a later stage.</p></div>
-        </article>
-        <article class="panel" id="compare">
-          <div class="panel-title"><h3>Company comparison</h3><span>RESEARCH WORKSPACE</span></div>
-          <div class="empty-state"><strong>Compare businesses side by side.</strong><p>Fundamentals, growth, profitability, balance-sheet strength and valuation metrics are planned.</p></div>
-        </article>
-      </section>
-
-      <section class="section" id="research">
-        <div class="section-heading"><div><h2>Research centre</h2><p>Tools planned for deeper company and investment analysis.</p></div></div>
-        <div class="research-list">
-          <a class="research-link" href="/company.html"><strong>Company intelligence ↗</strong><span>Search SEC-reported financial facts and ratios.</span></a>
-          <a class="research-link" href="#compare"><strong>Peer comparison ↗</strong><span>Compare companies using consistent metrics.</span></a>
-          <a class="research-link" href="#portfolio"><strong>Portfolio analysis ↗</strong><span>Holdings, allocation and performance.</span></a>
-          <a class="research-link" href="#research"><strong>Valuation workspace ↗</strong><span>Multiples, assumptions and valuation models.</span></a>
-        </div>
-      </section>
-
-      <div class="notice"><strong>Data integrity notice:</strong> FINTRAX has a working Twelve Data quote connection, but public quote display remains disabled until the account plan and exchange licences explicitly permit redistribution. When enabled, quotes refresh every 15 minutes and may be delayed. Historical charts and index feeds are not connected yet. FINTRAX does not fabricate market prices.</div>
-      <footer class="footer">FINTRAX · EARLY DEVELOPMENT PREVIEW · Financial research and intelligence workspace</footer>
-    </main>
-  </div>
-  <script>
-    const search = document.getElementById('search');
-    search.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
-        const value = search.value.trim();
-        if (value) window.location.href = '/company.html?q=' + encodeURIComponent(value);
-      }
-    });
-    
-// Quote data is fetched from FINTRAX's serverless API; provider credentials never reach the browser.
-const symbols = ["AAPL", "NVDA", "MSFT", "AMZN"];
-const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-function setQuoteStatus(message) {
-  const status = document.getElementById("market-feed-status");
-  if (status) status.textContent = message;
-}
-function applyQuote(quote) {
-  const symbol = quote.symbol;
-  const price = currency.format(quote.current);
-  const change = (quote.change >= 0 ? "+" : "") + quote.change.toFixed(2) + " (" +
-    (quote.percentChange >= 0 ? "+" : "") + quote.percentChange.toFixed(2) + "%)";
-  const direction = quote.change > 0 ? "positive" : quote.change < 0 ? "negative" : "";
-  document.querySelectorAll('[data-quote-price="' + symbol + '"]').forEach(el => el.textContent = price);
-  document.querySelectorAll('[data-quote-change="' + symbol + '"]').forEach(el => {
-    el.textContent = change;
-    el.className = "card-change " + direction;
-  });
-  document.querySelectorAll('[data-table-price="' + symbol + '"]').forEach(el => el.textContent = price);
-  document.querySelectorAll('[data-table-change="' + symbol + '"]').forEach(el => {
-    el.textContent = change;
-    el.className = direction;
-  });
-  document.querySelectorAll("#live-watchlist .watch-row").forEach(item => {
-    if (item.querySelector(".symbol")?.textContent.trim() === symbol) {
-      const quoteEl = item.querySelector(".quote");
-      quoteEl.firstChild.textContent = price;
-      const changeEl = quoteEl.querySelector(".quote-change");
-      changeEl.textContent = change;
-      changeEl.className = "quote-change " + direction;
-    }
-  });
-}
-async function refreshMarketQuotes() {
-  try {
-    const response = await fetch("/api/market?symbols=" + encodeURIComponent(symbols.join(",")), {
-      headers: { "Accept": "application/json" }
-    });
-    const data = await response.json();
-    if (!response.ok) {
-      if (data.licenseRequired) {
-        setQuoteStatus("Twelve Data is connected, but public quote display is disabled pending plan and exchange-licence permission. No prices are being published.");
-      } else if (data.setupRequired) {
-        setQuoteStatus("Market data is not configured. Check the Twelve Data API connection.");
-      } else {
-        setQuoteStatus(data.error || "Market data is temporarily unavailable.");
-      }
-      return;
-    }
-    data.quotes.forEach(applyQuote);
-    const failed = data.unavailable || [];
-    const time = new Date(data.retrievedAt).toLocaleTimeString();
-    const quoteDates = [...new Set(data.quotes.map(quote => quote.quoteDateTime).filter(Boolean))];
-    setQuoteStatus("Source: " + data.provider +
-      (quoteDates.length ? " · Quote date: " + quoteDates.join(", ") : "") +
-      " · Retrieved " + time +
-      (failed.length ? " · Unavailable: " + failed.join(", ") : "") +
-      " · Refreshes every 15 minutes. Data may be delayed according to the provider plan.");
-  } catch (error) {
-    setQuoteStatus("Unable to reach the FINTRAX market-data service. Please try again shortly.");
-  }
-}
-refreshMarketQuotes();
-setInterval(refreshMarketQuotes, 900000);
-
-const links = document.querySelectorAll('.nav a');
-    links.forEach(link => link.addEventListener('click', () => {
-      links.forEach(item => item.classList.remove('active'));
-      link.classList.add('active');
-    }));
-  </script>
-</body>
-</html>
+<div class="app">
+<aside class="sidebar">
+<a class="brand" href="/" aria-label="FINTRAX home"><span class="brand-mark">F</span><span class="brand-name">FIN<span>TRAX</span></span></a>
+<div class="tagline">FINANCIAL INTELLIGENCE</div>
+<div class="nav-label">WORKSPACE</div>
+<nav class="nav" aria-label="Main navigation">
+<a class="active" href="#overview"><span class="nav-icon">⌂</span>Overview</a><a href="#markets"><span class="nav-icon">⌁</span>Markets</a><a href="/company.html"><span class="nav-icon">▤</span>Companies</a><a href="#portfolio"><span class="nav-icon">◉</span>Portfolio</a>
+</nav>
+<div class="nav-label">DISCOVERY</div>
+<nav class="nav" aria-label="Research navigation">
+<a href="#compare"><span class="nav-icon">⇄</span>Compare companies</a><a href="#watchlist"><span class="nav-icon">☆</span>Watchlist</a><a href="#research"><span class="nav-icon">⌕</span>Research centre</a>
+</nav>
+<div class="side-bottom"><small>BUILT FOR BETTER DECISIONS</small><p>A focused workspace for researching businesses, understanding markets and tracking ideas.</p></div>
+</aside>
+<main class="main" id="overview">
+<header class="topbar"><div class="crumb">FINTRAX / INTELLIGENCE WORKSPACE</div><div class="top-actions"><div class="status-pill"><span class="status-dot"></span>Market feed · testing mode</div></div></header>
+<section class="hero">
+<div class="hero-inner"><div class="kicker">Research with greater clarity</div><h1>See the market.<br><em>Understand the business.</em></h1><p class="hero-copy">A unified workspace for exploring public companies, studying financial performance and building a clearer view of the businesses behind the ticker symbols.</p>
+<div class="search-wrap"><input class="search" id="search" aria-label="Search companies" placeholder="Search a company or ticker — e.g. AAPL"><button class="search-btn" id="search-button">Explore ↗</button></div>
+<div class="hero-bottom"><a class="primary-link" href="/company.html">Explore company intelligence <span>↗</span></a><a class="secondary-link" href="#markets">View market watch <span>↓</span></a></div></div>
+</section>
+<section class="section" aria-label="Research capabilities"><div class="section-head"><div><h2 class="section-title">Your research workspace</h2><p class="section-sub">Core capabilities, clearly separated and built to work together.</p></div><div class="section-meta">FINTRAX / 01</div></div>
+<div class="metrics">
+<article class="metric"><div class="metric-top"><span>Company intelligence</span><span class="metric-symbol">▤</span></div><div class="metric-value">Fundamentals</div><div class="metric-note">SEC-reported financial statements</div></article>
+<article class="metric"><div class="metric-top"><span>Market monitoring</span><span class="metric-symbol">⌁</span></div><div class="metric-value">Market data</div><div class="metric-note">Provider-connected quote infrastructure</div></article>
+<article class="metric"><div class="metric-top"><span>Business analysis</span><span class="metric-symbol">⇄</span></div><div class="metric-value">Comparisons</div><div class="metric-note">A consistent view across companies</div></article>
+<article class="metric"><div class="metric-top"><span>Investment workspace</span><span class="metric-symbol">◉</span></div><div class="metric-value">Portfolio</div><div class="metric-note">Holdings and performance · planned</div></article>
+</div></section>
+<section class="section" id="markets"><div class="section-head"><div><h2 class="section-title">Market watch</h2><p class="section-sub">Selected US-listed companies · prices are shown only when authorised.</p></div><div class="section-meta">USD / PROVIDER FEED</div></div>
+<div class="grid-main"><article class="panel"><div class="panel-head"><h3>Tracked companies</h3><span>QUOTE CONNECTION</span></div><div class="feed-grid" id="live-market-cards">
+<div class="quote-card"><div class="quote-top"><span class="quote-name">Apple</span><span class="quote-ticker">AAPL</span></div><div class="quote-price" data-quote-price="AAPL">—</div><div class="quote-state" data-quote-change="AAPL">Awaiting authorised feed</div></div>
+<div class="quote-card"><div class="quote-top"><span class="quote-name">NVIDIA</span><span class="quote-ticker">NVDA</span></div><div class="quote-price" data-quote-price="NVDA">—</div><div class="quote-state" data-quote-change="NVDA">Awaiting authorised feed</div></div>
+<div class="quote-card"><div class="quote-top"><span class="quote-name">Microsoft</span><span class="quote-ticker">MSFT</span></div><div class="quote-price" data-quote-price="MSFT">—</div><div class="quote-state" data-quote-change="MSFT">Awaiting authorised feed</div></div>
+<div class="quote-card"><div class="quote-top"><span class="quote-name">Amazon</span><span class="quote-ticker">AMZN</span></div><div class="quote-price" data-quote-price="AMZN">—</div><div class="quote-state" data-quote-change="AMZN">Awaiting authorised feed</div></div>
+</div><p class="feed-foot" id="market-feed-status" role="status" aria-live="polite">Twelve Data connection is configured. Public quote display is currently disabled pending plan and exchange-licence confirmation.</p></article>
+<article class="panel"><div class="panel-head"><h3>Research shortcuts</h3><span>EXPLORE FINTRAX</span></div><div class="research-panel" id="research">
+<a class="research-tile" href="/company.html"><span class="tile-icon">⌕</span><span class="tile-copy"><strong>Find a company</strong><span>Search public and private businesses</span></span><span class="tile-arrow">↗</span></a>
+<a class="research-tile" href="/company.html?symbol=AAPL"><span class="tile-icon">▥</span><span class="tile-copy"><strong>Financial statements</strong><span>Explore reported company fundamentals</span></span><span class="tile-arrow">↗</span></a>
+<a class="research-tile" href="#compare"><span class="tile-icon">⇄</span><span class="tile-copy"><strong>Compare businesses</strong><span>Build a structured peer comparison</span></span><span class="tile-arrow">↗</span></a>
+<a class="research-tile" href="#portfolio"><span class="tile-icon">◉</span><span class="tile-copy"><strong>Portfolio workspace</strong><span>Holdings and performance tracking</span></span><span class="tile-arrow">↗</span></a>
+</div></article></div></section>
+<section class="section split">
+<article class="panel feature-panel" id="compare"><div class="panel-head"><h3>Company comparison</h3><span>RESEARCH TOOL</span></div><p>Compare revenue, profitability, balance-sheet strength and other reported fundamentals using a consistent analytical framework.</p><span class="feature-icon">⇄</span></article>
+<article class="panel feature-panel" id="portfolio"><div class="panel-head"><h3>Portfolio intelligence</h3><span>INVESTMENT WORKSPACE</span></div><p>A dedicated space for holdings, allocation, cost basis and performance analysis. Portfolio functionality is still under development.</p><span class="feature-icon">◉</span></article>
+</section>
+<div class="notice"><strong>Data integrity:</strong> FINTRAX does not fabricate market prices or financial results. The Twelve Data quote connection is configured, but public quote display remains disabled until the account plan and exchange licences permit redistribution. Historical market charts and index feeds are not connected yet.</div>
+<footer class="footer"><span>FINTRAX · FINANCIAL INTELLIGENCE</span><span>EARLY DEVELOPMENT · DATA PROVENANCE FIRST</span></footer>
+</main></div>
+<script>
+const search=document.getElementById("search");
+function goSearch(){const value=search.value.trim();if(value)window.location.href="/company.html?q="+encodeURIComponent(value)}
+document.getElementById("search-button").addEventListener("click",goSearch);
+search.addEventListener("keydown",event=>{if(event.key==="Enter")goSearch()});
+const symbols=["AAPL","NVDA","MSFT","AMZN"];
+const currency=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+function setQuoteStatus(message){const node=document.getElementById("market-feed-status");if(node)node.textContent=message}
+async function refreshMarketQuotes(){try{const response=await fetch("/api/market?symbols="+encodeURIComponent(symbols.join(",")),{headers:{Accept:"application/json"}});const data=await response.json();if(!response.ok){if(data.licenseRequired){setQuoteStatus("Twelve Data is connected, but public quote display is disabled pending plan and exchange-licence permission. No prices are being published.");return}if(response.status===429){setQuoteStatus("Market-data provider rate limit reached. FINTRAX will retry on the next scheduled refresh.");return}throw new Error(data.error||"Market data is temporarily unavailable.")}for(const quote of data.quotes||[]){document.querySelectorAll('[data-quote-price="'+quote.symbol+'"]').forEach(el=>el.textContent=currency.format(quote.current));document.querySelectorAll('[data-quote-change="'+quote.symbol+'"]').forEach(el=>el.textContent=(quote.change>=0?"+":"")+quote.change.toFixed(2)+" ("+(quote.percentChange>=0?"+":"")+quote.percentChange.toFixed(2)+"%) · "+(quote.quoteDateTime||"Provider timestamp unavailable"))}setQuoteStatus("Provider: "+(data.provider||"Twelve Data")+" · Retrieved "+new Date(data.retrievedAt).toLocaleString())}catch(error){setQuoteStatus(error.message||"Market data is temporarily unavailable.")}}
+refreshMarketQuotes();setInterval(refreshMarketQuotes,900000);
+</script>
+</body></html>
