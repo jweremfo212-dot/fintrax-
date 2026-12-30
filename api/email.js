@@ -1,0 +1,130 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { db, send, currentUser, sameOrigin } from "../lib/auth.js";
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function unsubscribeToken(userId) {
+  const signature = createHmac("sha256", process.env.POSTGRES_URL).update("fintrax-unsubscribe:" + userId).digest("hex");
+  return userId + "." + signature;
+}
+function validUnsubscribeToken(token) {
+  if (typeof token !== "string") return null;
+  const [userId, signature, extra] = token.split(".");
+  if (extra || !/^[0-9a-f-]{36}$/i.test(userId || "") || !/^[a-f0-9]{64}$/i.test(signature || "")) return null;
+  const expected = createHmac("sha256", process.env.POSTGRES_URL).update("fintrax-unsubscribe:" + userId).digest();
+  const supplied = Buffer.from(signature, "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected) ? userId : null;
+}
+function htmlPage(res, title, message) {
+  res.statusCode = 200;
+  res.setHeader("Content-Type", "text/html; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.end("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>" + escapeHtml(title) + " — FINTRAX</title><body style=\"margin:0;background:#050c16;color:#f2f7fc;font:16px system-ui;display:grid;min-height:100vh;place-items:center;padding:24px\"><main style=\"max-width:520px;background:#091827;border:1px solid #23635a;border-radius:18px;padding:32px\"><div style=\"color:#14d397;font-weight:800;letter-spacing:3px\">FINTRAX</div><h1>" + escapeHtml(title) + "</h1><p style=\"color:#b7c8d6;line-height:1.7\">" + escapeHtml(message) + "</p><a style=\"color:#14d397\" href=\"/\">Return to FINTRAX</a></main></body></html>");
+}
+async function requireAdmin(req) {
+  const user = await currentUser(req);
+  if (!user) return { error: "Sign in to your FINTRAX organizational account.", status: 401 };
+  const result = await db().query("select role from private.users where id=$1 and account_status='active' and email_verified_at is not null", [user.id]);
+  if (!result.rowCount || result.rows[0].role !== "org_admin") return { error: "Administrator access is required.", status: 403 };
+  return { user };
+}
+async function sendBrevo(to, subject, bodyText, unsubscribeUrl) {
+  const apiKey = process.env.BREVO_API_KEY;
+  const senderEmail = process.env.FINTRAX_EMAIL_FROM || process.env.GMAIL_USER;
+  if (!apiKey || !senderEmail) throw new Error("Transactional email service is not configured.");
+  const safeBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
+  const html = '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#17212b;line-height:1.65"><div style="font-weight:800;letter-spacing:2px;color:#079b73;margin-bottom:22px">FINTRAX</div><div>' + safeBody + '</div><hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px"><p style="font-size:12px;color:#667085">You are receiving this because you opted in to FINTRAX email updates. <a href="' + escapeHtml(unsubscribeUrl) + '">Unsubscribe</a>.</p></div>';
+  const response = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "accept": "application/json", "api-key": apiKey, "content-type": "application/json" },
+    body: JSON.stringify({ sender: { name: "FINTRAX", email: senderEmail }, to: [{ email: to }], subject, textContent: bodyText + "\n\nUnsubscribe: " + unsubscribeUrl, htmlContent: html }),
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!response.ok) throw new Error("Brevo returned HTTP " + response.status);
+}
+
+export default async function handler(req, res) {
+  const url = new URL(req.url || "/", "https://" + (req.headers.host || "localhost"));
+  if (url.pathname === "/api/email/unsubscribe") {
+    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return send(res,405,{error:"Method not allowed."}); }
+    const userId = validUnsubscribeToken(url.searchParams.get("token"));
+    if (!userId) return htmlPage(res, "Invalid link", "This unsubscribe link is invalid. You can manage email preferences from your FINTRAX account.");
+    try {
+      await db().query("update private.users set marketing_opt_in=false,marketing_unsubscribed_at=now() where id=$1", [userId]);
+      return htmlPage(res, "Unsubscribed", "You will no longer receive FINTRAX campaign emails. Essential account and security emails may still be sent.");
+    } catch (error) {
+      console.error("FINTRAX unsubscribe failed:", error instanceof Error ? error.message : "unknown");
+      return htmlPage(res, "Unable to update preferences", "Please try again later.");
+    }
+  }
+
+  if (!["GET","POST"].includes(req.method)) { res.setHeader("Allow","GET, POST"); return send(res,405,{error:"Method not allowed."}); }
+  if (req.method === "POST" && !sameOrigin(req)) return send(res,403,{error:"Request origin rejected."});
+  const auth = await requireAdmin(req);
+  if (auth.error) return send(res,auth.status,{error:auth.error});
+
+  if (req.method === "GET") {
+    try {
+      const [stats, campaigns] = await Promise.all([
+        db().query("select count(*)::int as total, count(*) filter (where marketing_opt_in=true and marketing_unsubscribed_at is null and email_verified_at is not null and account_status='active')::int as subscribed from private.users"),
+        db().query("select id,subject,status,recipient_count,sent_count,failed_count,created_at,completed_at from private.email_campaigns order by created_at desc limit 25")
+      ]);
+      return send(res,200,{ok:true,user:{email:auth.user.email},stats:stats.rows[0],campaigns:campaigns.rows});
+    } catch (error) {
+      console.error("FINTRAX Email Centre load failed:",error instanceof Error?error.message:"unknown");
+      return send(res,503,{error:"Email Centre data is temporarily unavailable."});
+    }
+  }
+
+  const subject = typeof req.body?.subject === "string" ? req.body.subject.trim() : "";
+  const bodyText = typeof req.body?.body === "string" ? req.body.body.trim() : "";
+  const idempotencyKey = typeof req.body?.idempotencyKey === "string" ? req.body.idempotencyKey : "";
+  if (subject.length < 3 || subject.length > 150) return send(res,400,{error:"Subject must be 3–150 characters."});
+  if (bodyText.length < 10 || bodyText.length > 10000) return send(res,400,{error:"Message must be 10–10,000 characters."});
+  if (!/^[0-9a-f-]{36}$/i.test(idempotencyKey)) return send(res,400,{error:"Refresh the page and try again."});
+  if (!process.env.BREVO_API_KEY) return send(res,503,{error:"Brevo email delivery is not configured."});
+
+  const client = await db().connect();
+  let campaign;
+  let recipients;
+  try {
+    await client.query("begin");
+    const existing = await client.query("select id,status from private.email_campaigns where idempotency_key=$1 for update",[idempotencyKey]);
+    if (existing.rowCount) {
+      await client.query("rollback");
+      return send(res,409,{error:"This campaign request has already been submitted. Refresh the campaign history."});
+    }
+    const eligible = await client.query("select id,email from private.users where account_status='active' and email_verified_at is not null and marketing_opt_in=true and marketing_unsubscribed_at is null order by created_at asc limit 201");
+    if (!eligible.rowCount) { await client.query("rollback"); return send(res,400,{error:"There are no verified users who have opted in to FINTRAX email updates yet."}); }
+    if (eligible.rowCount > 200) { await client.query("rollback"); return send(res,400,{error:"This campaign exceeds the 200-recipient safety limit. Contact FINTRAX support to arrange a larger send."}); }
+    const created = await client.query("insert into private.email_campaigns(idempotency_key,created_by,subject,body_text,recipient_count) values($1,$2,$3,$4,$5) returning id",[idempotencyKey,auth.user.id,subject,bodyText,eligible.rowCount]);
+    campaign = created.rows[0].id;
+    recipients = eligible.rows;
+    for (const recipient of recipients) await client.query("insert into private.email_campaign_recipients(campaign_id,user_id,email) values($1,$2,$3)",[campaign,recipient.id,recipient.email]);
+    await client.query("commit");
+  } catch (error) {
+    await client.query("rollback").catch(()=>{});
+    console.error("FINTRAX campaign creation failed:",error instanceof Error?error.message:"unknown");
+    return send(res,500,{error:"The campaign could not be prepared."});
+  } finally { client.release(); }
+
+  const host = String(req.headers["x-forwarded-host"] || req.headers.host || "").split(",")[0].trim();
+  let sent = 0, failed = 0;
+  for (const recipient of recipients) {
+    try {
+      const token = unsubscribeToken(recipient.id);
+      const unsubscribeUrl = "https://" + host + "/api/email/unsubscribe?token=" + encodeURIComponent(token);
+      await sendBrevo(recipient.email,subject,bodyText,unsubscribeUrl);
+      await db().query("update private.email_campaign_recipients set status='sent',sent_at=now() where campaign_id=$1 and user_id=$2",[campaign,recipient.id]);
+      sent++;
+    } catch (error) {
+      failed++;
+      await db().query("update private.email_campaign_recipients set status='failed',error_message=$3 where campaign_id=$1 and user_id=$2",[campaign,recipient.id,String(error instanceof Error?error.message:"Delivery failed").slice(0,250)]).catch(()=>{});
+    }
+  }
+  const status = failed === 0 ? "completed" : sent === 0 ? "failed" : "completed_with_errors";
+  await db().query("update private.email_campaigns set status=$2,sent_count=$3,failed_count=$4,completed_at=now() where id=$1",[campaign,status,sent,failed]);
+  return send(res,200,{ok:true,campaignId:campaign,status,recipientCount:recipients.length,sentCount:sent,failedCount:failed});
+}
