@@ -17,7 +17,8 @@ const lockId = "728194602431";
 const scripts = [
   "scripts/ingest-sec-directory.js",
   "scripts/ingest-sec-companyfacts.js",
-  "scripts/ingest-gleif-registry.js"
+  "scripts/ingest-gleif-registry.js",
+  "scripts/ingest-daily-closing-prices.js"
 ];
 
 function runScript(script) {
