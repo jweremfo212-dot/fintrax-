@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050c16"><meta name="description" content="FINTRAX net worth, company valuation and ownership stake monitor."><title>Net Worth & Stake Monitor — FINTRAX</title>
+<style>
+:root{color-scheme:dark;--bg:#050c16;--line:#1c414b;--text:#f2f7fc;--muted:#9aafc1;--green:#14d397}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#07524b35,transparent 38%),var(--bg);color:var(--text);font:14px/1.65 Google Sans,system-ui,sans-serif}.shell{max-width:1300px;margin:auto;padding:0 clamp(15px,3vw,42px) 55px}header{height:72px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}a{color:var(--green);text-decoration:none}.brand{font-size:22px;font-weight:900;letter-spacing:2px;color:white}.brand span{color:var(--green)}.eyebrow{margin-top:38px;color:var(--green);font:10px monospace;letter-spacing:2px}.hero{padding:20px 0 25px}.hero h1{font-size:clamp(34px,5vw,58px);letter-spacing:-2px;line-height:1.05;margin:8px 0}.hero p{max-width:820px;color:var(--muted);line-height:1.8}.status{display:inline-block;border:1px solid #2c6958;background:#102b25;color:var(--green);padding:6px 10px;border-radius:30px;font:10px monospace}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0 22px}.stat,.panel{border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#0c2030,#091522)}.stat{padding:17px}.stat b{display:block;font-size:24px;color:var(--green)}.stat span{color:var(--muted);font-size:10px}.panel{padding:20px;margin:16px 0}.panel h2{font-size:18px;margin:0}.sub{color:var(--muted);font-size:11px;margin:3px 0 14px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{padding:13px 12px;border-bottom:1px solid #1d3545;text-align:left;font-size:11px}th{font:9px monospace;color:#8ca4b6;letter-spacing:.8px;text-transform:uppercase}td strong{display:block;color:#eaf4f7;font-size:12px}td small{display:block;color:var(--muted);font-size:9px}.muted{color:var(--muted)}.empty{padding:22px;border:1px dashed #34515d;border-radius:12px;color:var(--muted);font-size:12px}.method{padding:16px;border:1px solid #6b5836;background:#33281766;border-radius:12px;color:#d8c9a8;font-size:11px;line-height:1.8}.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:25px;color:#718b9e;font:9px monospace}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}header{height:auto;padding:16px 0;gap:12px;flex-wrap:wrap}.panel{padding:14px}.stat{padding:13px}.stat b{font-size:19px}}
+</style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"></head><body><div class="shell">
+<header><a class="brand" href="/">FIN<span>TRAX</span></a><a href="/wealth.html">← Wealth Intelligence</a></header>
+<div class="eyebrow">WEALTH INTELLIGENCE / CONTINUOUS EVIDENCE MONITORING</div><section class="hero"><h1>Net worth, valuations<br>and <span style="color:var(--green)">stake values.</span></h1><p>Track sourced personal net-worth estimates, company valuations and changing ownership stake values. Public-company stakes are recalculated from available daily closing prices; private-company stakes use the latest sourced equity valuation.</p><span class="status" id="status">CONNECTING TO FINTRAX DATA</span></section>
+<section class="stats"><div class="stat"><b id="people-count">—</b><span>People tracked</span></div><div class="stat"><b id="networth-count">—</b><span>With sourced net worth</span></div><div class="stat"><b id="stake-count">—</b><span>Valued ownership stakes</span></div><div class="stat"><b id="holder-count">—</b><span>People with tracked stakes</span></div></section>
+<section class="panel"><h2>Individual net-worth monitor</h2><p class="sub">Latest sourced estimates only. Each figure carries its source date and evidence classification.</p><div id="people-table" class="empty">Loading tracked people…</div></section>
+<section class="panel"><h2>Ownership stake value monitor</h2><p class="sub">Daily snapshots for public stakes and evidence-led valuation snapshots for private-company stakes.</p><div id="stakes-table" class="empty">Loading ownership relationships…</div></section>
+<section class="method"><strong>Methodology and safeguards.</strong> Net worth is not calculated by simply adding company stakes. It can include private assets, cash, debt, taxes, pledged shares, indirect holdings and other adjustments. FINTRAX shows person-level net worth only when a dated source exists. Stake values are calculated only when ownership and valuation inputs are available. A blank value means evidence is not yet available—not zero wealth.</section>
+<footer class="foot"><span>FINTRAX · WEALTH & OWNERSHIP INTELLIGENCE</span><span id="updated">LAST RETRIEVED: —</span></footer></div>
+<script>
+const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const date=v=>v?new Date(v).toLocaleDateString():"Date unavailable";
+const money=(v,c)=>v==null?"Not yet sourced":new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD",maximumFractionDigits:0}).format(Number(v));
+async function load(){
+ const status=document.getElementById("status");
+ try{
+  const response=await fetch("/api/wealth-tracking",{headers:{Accept:"application/json"}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||"Unable to load wealth tracking.");
+  const c=data.coverage||{};
+  document.getElementById("people-count").textContent=Number(c.peopleTracked||0).toLocaleString();
+  document.getElementById("networth-count").textContent=Number(c.peopleWithSourcedNetWorth||0).toLocaleString();
+  document.getElementById("stake-count").textContent=Number(c.ownershipRelationshipsValued||0).toLocaleString();
+  document.getElementById("holder-count").textContent=Number(c.peopleWithTrackedStakes||0).toLocaleString();
+  status.textContent="DATABASE CONNECTED · "+(c.peopleWithSourcedNetWorth||0)+" SOURCED NET-WORTH FIGURES";
+  const people=data.people||[];
+  if(!people.length)document.getElementById("people-table").innerHTML='<div class="empty">No person records are available yet. No net-worth figures will be fabricated.</div>';
+  else{
+   document.getElementById("people-table").className="tablewrap";
+   document.getElementById("people-table").innerHTML='<table><thead><tr><th>Person</th><th>Net worth</th><th>As of</th><th>Tracked stakes</th><th>Tracked stake value</th></tr></thead><tbody>'+people.map(p=>'<tr><td><strong>'+esc(p.name)+'</strong><small>'+esc(p.countryCode||"Country not supplied")+' · '+esc(p.verificationStatus||"unverified")+'</small></td><td>'+esc(money(p.netWorth,p.netWorthCurrency))+'<small>'+esc(p.netWorthEvidence||"No sourced estimate")+'</small></td><td>'+esc(date(p.netWorthAsOf))+'</td><td>'+esc(p.trackedStakeCount)+'</td><td>'+esc(money(p.trackedStakeValue,p.trackedStakeCurrency))+'</td></tr>').join("")+'</tbody></table>';
+  }
+  const stakes=data.stakes||[];
+  if(!stakes.length)document.getElementById("stakes-table").innerHTML='<div class="empty">No ownership relationships have been sourced and valued yet. Once FINTRAX records an owner, company, stake percentage or share count, it can calculate and snapshot the stake value.</div>';
+  else{
+   document.getElementById("stakes-table").className="tablewrap";
+   document.getElementById("stakes-table").innerHTML='<table><thead><tr><th>Owner</th><th>Company</th><th>Ownership</th><th>Stake value</th><th>Method</th><th>Valuation date</th></tr></thead><tbody>'+stakes.map(s=>'<tr><td><strong>'+esc(s.ownerName)+'</strong></td><td>'+esc(s.companyName)+'</td><td>'+esc(s.stakePercent==null?(s.shares==null?"Not disclosed":s.shares+" shares"):Number(s.stakePercent).toFixed(4)+"%")+'</td><td>'+esc(money(s.value,s.currency))+'</td><td>'+esc(s.valuationMethod)+'</td><td>'+esc(date(s.valuationDate))+'</td></tr>').join("")+'</tbody></table>';
+  }
+  document.getElementById("updated").textContent="LAST RETRIEVED: "+new Date(data.generatedAt).toLocaleString();
+ }catch(error){status.textContent="DATA UNAVAILABLE";document.getElementById("people-table").textContent=error.message;document.getElementById("stakes-table").textContent="Stake valuation data could not be loaded.";}
+}
+load();
+</script><script src="/assets/session-nav.js" defer></script></body></html>
