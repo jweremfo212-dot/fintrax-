@@ -30,19 +30,32 @@ async function requireAdmin(req) {
   if (!result.rowCount || result.rows[0].role !== "org_admin") return { error: "Administrator access is required.", status: 403 };
   return { user };
 }
-async function sendBrevo(to, subject, bodyText, unsubscribeUrl) {
+async function sendBrevoBatch(recipients, subject, bodyText) {
   const apiKey = process.env.BREVO_API_KEY;
   const senderEmail = process.env.FINTRAX_EMAIL_FROM || process.env.GMAIL_USER;
   if (!apiKey || !senderEmail) throw new Error("Transactional email service is not configured.");
-  const safeBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
-  const html = '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#17212b;line-height:1.65"><div style="font-weight:800;letter-spacing:2px;color:#079b73;margin-bottom:22px">FINTRAX</div><div>' + safeBody + '</div><hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px"><p style="font-size:12px;color:#667085">You are receiving this because you opted in to FINTRAX email updates. <a href="' + escapeHtml(unsubscribeUrl) + '">Unsubscribe</a>.</p></div>';
+  const messageVersions = recipients.map(recipient => {
+    const token = unsubscribeToken(recipient.id);
+    const unsubscribeUrl = "https://fintrax-zfue.onrender.com/api/email/unsubscribe?token=" + encodeURIComponent(token);
+    const safeBody = escapeHtml(bodyText).replace(/\r?\n/g, "<br>");
+    const htmlContent = '<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#17212b;line-height:1.65"><div style="font-weight:800;letter-spacing:2px;color:#079b73;margin-bottom:22px">FINTRAX</div><div>' + safeBody + '</div><hr style="border:0;border-top:1px solid #ddd;margin:28px 0 12px"><p style="font-size:12px;color:#667085">You are receiving this because you opted in to FINTRAX email updates. <a href="' + escapeHtml(unsubscribeUrl) + '">Unsubscribe</a>.</p></div>';
+    return { to: [{ email: recipient.email }], htmlContent, textContent: bodyText + "\n\nUnsubscribe: " + unsubscribeUrl };
+  });
   const response = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "accept": "application/json", "api-key": apiKey, "content-type": "application/json" },
-    body: JSON.stringify({ sender: { name: "FINTRAX", email: senderEmail }, to: [{ email: to }], subject, textContent: bodyText + "\n\nUnsubscribe: " + unsubscribeUrl, htmlContent: html }),
-    signal: AbortSignal.timeout(15000)
+    body: JSON.stringify({
+      sender: { name: "FINTRAX", email: senderEmail },
+      subject,
+      htmlContent: "<div>FINTRAX update</div>",
+      textContent: bodyText,
+      messageVersions
+    }),
+    signal: AbortSignal.timeout(20000)
   });
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error("Brevo returned HTTP " + response.status);
+  if (Array.isArray(data.messageIds) && data.messageIds.length !== recipients.length) throw new Error("Brevo accepted an unexpected number of campaign messages.");
 }
 
 export default async function handler(req, res) {
@@ -133,17 +146,13 @@ export default async function handler(req, res) {
 
   const host = "fintrax-zfue.onrender.com";
   let sent = 0, failed = 0;
-  for (const recipient of recipients) {
-    try {
-      const token = unsubscribeToken(recipient.id);
-      const unsubscribeUrl = "https://" + host + "/api/email/unsubscribe?token=" + encodeURIComponent(token);
-      await sendBrevo(recipient.email,subject,bodyText,unsubscribeUrl);
-      await db().query("update private.email_campaign_recipients set status='sent',sent_at=now() where campaign_id=$1 and user_id=$2",[campaign,recipient.id]);
-      sent++;
-    } catch (error) {
-      failed++;
-      await db().query("update private.email_campaign_recipients set status='failed',error_message=$3 where campaign_id=$1 and user_id=$2",[campaign,recipient.id,String(error instanceof Error?error.message:"Delivery failed").slice(0,250)]).catch(()=>{});
-    }
+  try {
+    await sendBrevoBatch(recipients,subject,bodyText);
+    sent = recipients.length;
+    await db().query("update private.email_campaign_recipients set status='sent',sent_at=now() where campaign_id=$1",[campaign]);
+  } catch (error) {
+    failed = recipients.length;
+    await db().query("update private.email_campaign_recipients set status='failed',error_message=$2 where campaign_id=$1",[campaign,String(error instanceof Error?error.message:"Delivery failed").slice(0,250)]);
   }
   const status = failed === 0 ? "completed" : sent === 0 ? "failed" : "completed_with_errors";
   await db().query("update private.email_campaigns set status=$2,sent_count=$3,failed_count=$4,completed_at=now() where id=$1",[campaign,status,sent,failed]);
