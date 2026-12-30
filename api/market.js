@@ -4,7 +4,7 @@ const PROVIDER_SYMBOLS = { "BRK-B": "BRK.B" };
 function send(res, status, body) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.setHeader("Cache-Control", status === 200 ? "public, s-maxage=45, stale-while-revalidate=60" : "no-store");
+  res.setHeader("Cache-Control", status === 200 ? "public, s-maxage=900, stale-while-revalidate=300" : "no-store");
   res.end(JSON.stringify(body));
 }
 
@@ -24,6 +24,14 @@ export default async function handler(req, res) {
     return send(res, 503, {
       error: "Market data is not configured yet.",
       setupRequired: true,
+      provider: "Twelve Data"
+    });
+  }
+
+  if (process.env.FINTRAX_MARKET_DATA_PUBLIC_DISPLAY !== "true") {
+    return send(res, 503, {
+      error: "Market quotes are connected for testing, but public display is disabled until the Twelve Data plan and exchange licences permit redistribution.",
+      licenseRequired: true,
       provider: "Twelve Data"
     });
   }
@@ -81,10 +89,12 @@ export default async function handler(req, res) {
     });
   } catch (error) {
     console.error("Twelve Data market request failed:", error instanceof Error ? error.message : "Unknown provider error");
-    return send(res, 502, {
-      error: "Twelve Data could not return the requested quotes. Check the API key, plan permissions and request limits.",
-      provider: "Twelve Data",
-      diagnostic: error instanceof Error ? error.message : "Unknown provider error"
+    const rateLimited = error instanceof Error && error.message === "HTTP 429";
+    return send(res, rateLimited ? 429 : 502, {
+      error: rateLimited
+        ? "Twelve Data rate limit reached. FINTRAX will retry after the provider's limit resets."
+        : "Twelve Data could not return the requested quotes. Check the API key, plan permissions and request limits.",
+      provider: "Twelve Data"
     });
   }
 }
