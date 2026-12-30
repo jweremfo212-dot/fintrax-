@@ -14,9 +14,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  sec-company-directory:
+  intelligence-refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out FINTRAX
         uses: actions/checkout@v4
@@ -28,6 +28,11 @@ jobs:
         run: npm install
       - name: Refresh SEC company directory
         run: node scripts/ingest-sec-directory.js
+        env:
+          POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
+          FINTRAX_SEC_USER_AGENT: "FINTRAX contact: fintrax.research@gmail.com"
+      - name: Ingest SEC CompanyFacts incrementally
+        run: node scripts/ingest-sec-companyfacts.js
         env:
           POSTGRES_URL: ${{ secrets.POSTGRES_URL }}
           FINTRAX_SEC_USER_AGENT: "FINTRAX contact: fintrax.research@gmail.com"
