@@ -160,8 +160,16 @@ form.addEventListener("submit",async event=>{
  if(/^[A-Za-z0-9.-]{1,10}$/.test(query)){closeResults();loadCompany(query.toUpperCase());return}
  showResultsMessage("Choose a company from the matching results.");
 });
-const initialSymbol=new URLSearchParams(window.location.search).get("symbol");
-if(initialSymbol){document.getElementById("symbol").value=initialSymbol;form.requestSubmit()}
+const params=new URLSearchParams(window.location.search);
+const initialQuery=params.get("q");
+const initialSymbol=params.get("symbol");
+if(initialQuery){
+ searchInput.value=initialQuery;
+ searchInput.dispatchEvent(new Event("input"));
+}else if(initialSymbol){
+ searchInput.value=initialSymbol;
+ form.requestSubmit();
+}
 </script>
 </body>
 </html>
