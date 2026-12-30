@@ -50,11 +50,12 @@ export default async function handler(req,res) {
         limit 30`,[id]
     );
     const ownershipResult=await db.query(
-      `select owner_entity_id,ownership_type,stake_percent,shares,as_of,source_key,source_url,
-              evidence_class,confidence,methodology
-         from private.intelligence_ownership
-        where subject_entity_id=$1
-        order by as_of desc
+      `select o.owner_entity_id,e.canonical_name as owner_name,o.ownership_type,o.stake_percent,o.shares,o.as_of,
+              o.source_key,o.source_url,o.evidence_class,o.confidence,o.methodology
+         from private.intelligence_ownership o
+         left join private.intelligence_entities e on e.id=o.owner_entity_id
+        where o.subject_entity_id=$1
+        order by o.as_of desc
         limit 50`,[id]
     );
     return send(res,200,{
