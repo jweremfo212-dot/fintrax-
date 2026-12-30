@@ -12,7 +12,7 @@ if(page==="register"||page==="login"||page==="verify"||page==="forgot"||page==="
     event.preventDefault();busy(true);
     try{
       if(page==="register"){
-        const data=await request("/api/auth/register",{fullName:$("fullName").value,email:$("email").value,password:$("password").value});
+        const data=await request("/api/auth/register",{fullName:$("fullName").value,email:$("email").value,password:$("password").value,marketingOptIn:$("marketingOptIn")?.checked===true});
         sessionStorage.setItem("fintrax_pending_email",$("email").value.trim());
         show(data.message);location.href="/verify.html?email="+encodeURIComponent($("email").value.trim());
       }else if(page==="login"){
