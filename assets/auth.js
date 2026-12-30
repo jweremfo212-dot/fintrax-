@@ -35,7 +35,7 @@ if(page==="verify"){
 }
 if(page==="account"){
   (async()=>{
-    try{const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.authenticated){location.href="/login.html";return;}$("full-name").textContent=data.user.fullName;$("email").textContent=data.user.email;$("status").textContent="Email verified";}catch{show("Could not load your account. Refresh the page.",true);}
+    try{const response=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"});const data=await response.json();if(!response.ok||!data.authenticated){location.href="/login.html";return;}$("full-name").textContent=data.user.fullName;$("email").textContent=data.user.email;$("status").textContent="Email verified";if(data.user.role==="org_admin")$("email-centre-link").hidden=false;}catch{show("Could not load your account. Refresh the page.",true);}
   })();
   $("logout")?.addEventListener("click",async()=>{try{await request("/api/auth/logout",{});}finally{location.href="/login.html";}});
 }
