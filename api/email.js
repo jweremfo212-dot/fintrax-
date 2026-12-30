@@ -62,9 +62,17 @@ export default async function handler(req, res) {
   const action = String(req.query?.action || "campaigns");
   const url = new URL(req.url || "/", "https://" + (req.headers.host || "localhost"));
   if (action === "unsubscribe") {
-    if (req.method !== "GET") { res.setHeader("Allow", "GET"); return send(res,405,{error:"Method not allowed."}); }
     const userId = validUnsubscribeToken(url.searchParams.get("token"));
     if (!userId) return htmlPage(res, "Invalid link", "This unsubscribe link is invalid. You can manage email preferences from your FINTRAX account.");
+    if (req.method === "GET") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      return res.end("<!doctype html><html lang=\\"en\\"><meta charset=\\"utf-8\\"><meta name=\\"viewport\\" content=\\"width=device-width,initial-scale=1\\"><title>Unsubscribe — FINTRAX</title><body style=\\"margin:0;background:#050c16;color:#f2f7fc;font:16px system-ui;display:grid;min-height:100vh;place-items:center;padding:24px\\"><main style=\\"max-width:520px;background:#091827;border:1px solid #23635a;border-radius:18px;padding:32px\\"><div style=\\"color:#14d397;font-weight:800;letter-spacing:3px\\">FINTRAX</div><h1>Unsubscribe from updates?</h1><p style=\\"color:#b7c8d6;line-height:1.7\\">Confirm below to stop FINTRAX research insights, product updates and announcements. Essential account and security emails may still be sent.</p><form method=\\"post\\"><button style=\\"border:0;border-radius:9px;padding:12px 18px;background:#14d397;color:#032218;font-weight:800\\">Confirm unsubscribe</button></form></main></body></html>");
+    }
+    if (req.method !== "POST") { res.setHeader("Allow","GET, POST"); return send(res,405,{error:"Method not allowed."}); }
+    if (!sameOrigin(req)) return send(res,403,{error:"Request origin rejected."});
     try {
       await db().query("update private.users set marketing_opt_in=false,marketing_unsubscribed_at=now() where id=$1", [userId]);
       return htmlPage(res, "Unsubscribed", "You will no longer receive FINTRAX campaign emails. Essential account and security emails may still be sent.");
