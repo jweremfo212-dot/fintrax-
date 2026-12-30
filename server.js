@@ -52,7 +52,12 @@ async function serveStatic(req, res, pathname) {
   try {
     const info = await stat(file);
     if (!info.isFile()) { res.writeHead(404).end("Not found"); return; }
-    const content = await readFile(file);
+    let content = await readFile(file);
+    if (extname(file).toLowerCase() === ".html" && !["/organization.html","/email-centre.html"].includes(pathname)) {
+      const html = content.toString("utf8");
+      const tag = '<script src="/assets/analytics.js" defer></script>';
+      content = Buffer.from(html.includes("</body>") ? html.replace("</body>", tag + "</body>") : html + tag);
+    }
     res.writeHead(200, {
       "Content-Type": mime[extname(file).toLowerCase()] || "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
@@ -66,6 +71,7 @@ async function serveStatic(req, res, pathname) {
 async function dispatch(req, res, pathname, url) {
   const authMatch = pathname.match(/^\/api\/auth\/([a-z-]+)\/?$/);
   const emailMatch = pathname.match(/^\/api\/email\/([a-z-]+)\/?$/);
+  const analyticsMatch = pathname.match(/^\/api\/analytics\/([a-z-]+)\/?$/);
   let modulePath, query = Object.fromEntries(url.searchParams.entries());
   if (authMatch) {
     modulePath = "./api/auth/[action].js";
@@ -73,6 +79,9 @@ async function dispatch(req, res, pathname, url) {
   } else if (emailMatch) {
     modulePath = "./api/email.js";
     query.action = emailMatch[1];
+  } else if (analyticsMatch) {
+    modulePath = "./api/analytics.js";
+    query.action = analyticsMatch[1];
   } else {
     modulePath = apiHandlers[pathname.replace(/\/$/, "")];
   }
