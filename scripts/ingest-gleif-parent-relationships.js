@@ -40,7 +40,7 @@ async function main(){
     const fingerprint=hash([child.lei,parentLei,relationType,status,rel.startDate||"",rel.endDate||""].join("|"));
     const result=await pool.query(`insert into private.intelligence_ownership(owner_entity_id,subject_entity_id,ownership_type,as_of,source_key,source_url,evidence_class,confidence,methodology,content_hash)
       values($1,$2,$3,$4,$5,$6,'primary',0.95,$7,$8)
-      on conflict(source_key,content_hash) where content_hash is not null do nothing`,
+      on conflict(subject_entity_id,owner_entity_id,ownership_type,source_key,content_hash) do nothing`,
       [parentId,child.id,"accounting_consolidation_parent",asOf,sourceKey,url,
        "GLEIF Level 2 parent relationship. This indicates the entity preparing consolidated financial statements for the child under GLEIF's accounting-consolidation definition; it is NOT an equity ownership percentage and does not independently prove beneficial ownership. Status: "+status+"; relationship type: "+relationType+"; corroboration: "+evidence+".",fingerprint]);
     relationships++;inserted+=result.rowCount||0;
