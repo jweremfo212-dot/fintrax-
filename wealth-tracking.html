@@ -5,7 +5,7 @@
 </style><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"><script src="/assets/company-brands.js"></script></head><body><div class="shell">
 <header><a class="brand" href="/">FIN<span>TRAX</span></a><a href="/wealth.html">← Wealth Intelligence</a></header>
 <div class="eyebrow">WEALTH INTELLIGENCE / CONTINUOUS EVIDENCE MONITORING</div><section class="hero"><h1>Net worth, valuations<br>and <span style="color:var(--green)">stake values.</span></h1><p>Track sourced personal net-worth estimates, company valuations and changing ownership stake values. Public-company stakes are recalculated from available daily closing prices; private-company stakes use the latest sourced equity valuation.</p><span class="status" id="status">CONNECTING TO FINTRAX DATA</span></section>
-<section class="stats"><div class="stat"><b id="people-count">—</b><span>People tracked</span></div><div class="stat"><b id="networth-count">—</b><span>With sourced net worth</span></div><div class="stat"><b id="stake-count">—</b><span>Valued ownership stakes</span></div><div class="stat"><b id="holder-count">—</b><span>People with tracked stakes</span></div><div class="stat"><b id="company-count">—</b><span>Companies with valuation data</span></div></section>
+<section class="stats"><div class="stat"><b id="people-count">—</b><span>People tracked</span></div><div class="stat"><b id="networth-count">—</b><span>With sourced net worth</span></div><div class="stat"><b id="stake-count">—</b><span>Tracked ownership relationships</span></div><div class="stat"><b id="holder-count">—</b><span>People with tracked stakes</span></div><div class="stat"><b id="company-count">—</b><span>Companies with valuation data</span></div></section>
 <section class="panel"><h2>Individual net-worth monitor</h2><p class="sub">Latest sourced estimates only. Each figure carries its source date and evidence classification.</p><div id="people-table" class="empty">Loading tracked people…</div></section>
 <section class="panel"><h2>Company valuation monitor</h2><p class="sub">Sourced private-company valuations and estimated public-company market capitalisation where SEC shares outstanding and daily closing prices are both available.</p><div id="company-table" class="empty">Loading company valuations…</div></section>
 <section class="panel"><h2>Ownership stake value monitor</h2><p class="sub">Daily snapshots for public stakes and evidence-led valuation snapshots for private-company stakes.</p><div id="stakes-table" class="empty">Loading ownership relationships…</div></section>
@@ -24,7 +24,7 @@ async function load(){
   const c=data.coverage||{};
   document.getElementById("people-count").textContent=Number(c.peopleTracked||0).toLocaleString();
   document.getElementById("networth-count").textContent=Number(c.peopleWithSourcedNetWorth||0).toLocaleString();
-  document.getElementById("stake-count").textContent=Number(c.ownershipRelationshipsValued||0).toLocaleString();
+  document.getElementById("stake-count").textContent=Number(c.ownershipRelationshipsTracked||0).toLocaleString();
   document.getElementById("holder-count").textContent=Number(c.peopleWithTrackedStakes||0).toLocaleString();
   document.getElementById("company-count").textContent=Number(c.companiesWithValuation||0).toLocaleString();
   status.textContent="DATABASE CONNECTED · "+(c.peopleWithSourcedNetWorth||0)+" SOURCED NET-WORTH FIGURES";
