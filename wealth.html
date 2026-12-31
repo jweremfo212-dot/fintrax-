@@ -110,7 +110,8 @@ search.addEventListener("input",filter);category.addEventListener("change",filte
    const stake=(window.__fintraxStakes||[]).find(s=>normalize(s.ownerName)===normalize(p.name));
    const org=stake?.companyName||(p.wealthSources||[]).slice(0,2).join(" · ")||p.trackingStatus||"Business interests under review";
    const value=compact(p.netWorth,p.netWorthCurrency||"USD");
-   const dateText=date(p.netWorthAsOf);\n   const move=p.dailyChange==null?"No comparable prior estimate":((p.dailyChange>=0?"+":"−")+compact(Math.abs(p.dailyChange),p.netWorthCurrency||"USD")+(p.dailyChangePercent!=null?" ("+(p.dailyChangePercent>=0?"+":"")+p.dailyChangePercent.toFixed(2)+"%)":"")+" · same-source change");
+   const dateText=date(p.netWorthAsOf);
+   const move=p.dailyChange==null?"No comparable prior estimate":((p.dailyChange>=0?"+":"−")+compact(Math.abs(p.dailyChange),p.netWorthCurrency||"USD")+(p.dailyChangePercent!=null?" ("+(p.dailyChangePercent>=0?"+":"")+p.dailyChangePercent.toFixed(2)+"%)":"")+" · same-source change");
    const href="/wealth-profile.html?person="+encodeURIComponent(p.slug||normalize(p.name).replace(/ /g,"-"));
    return '<a class="top20-row" href="'+href+'"><span class="top20-rank">'+String(i+1).padStart(2,"0")+'</span><span><span class="top20-name">'+escapeHtml(p.name)+'</span><span class="top20-sub">'+escapeHtml(org)+' · '+escapeHtml(p.countryCode||"Global")+'</span></span><span class="top20-value">'+value+'<small>'+escapeHtml(dateText)+'</small><small>'+escapeHtml(move)+'</small></span></a>';
   }).join("")||'<div class="top20-loading">No sourced estimates are currently available.</div>';
