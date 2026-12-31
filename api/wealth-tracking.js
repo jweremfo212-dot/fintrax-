@@ -24,7 +24,9 @@ export default async function handler(req,res) {
         left join lateral (select value_numeric,currency_code,as_of,source_key,source_url,evidence_class,confidence,methodology
           from private.intelligence_observations where entity_id=p.id
           and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth')
-          order by coalesce(as_of,published_at,retrieved_at) desc limit 1) n on true
+          order by coalesce(as_of,published_at,retrieved_at) desc,
+            case source_key when 'forbes_real_time_billionaires' then 0 when 'komed3_forbes_rtb' then 1 else 2 end
+          limit 1) n on true
         where p.entity_type='person' order by n.value_numeric desc nulls last,p.canonical_name limit 5000`),
       db.query(`select o.id as ownership_id,o.owner_entity_id,o.subject_entity_id,
         owner.canonical_name as owner_name,subject.canonical_name as company_name,coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker') as ticker,
