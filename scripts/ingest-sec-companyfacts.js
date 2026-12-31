@@ -93,7 +93,7 @@ async function saveCompanyFacts(company, factsData) {
     })]
   );
   const entityId = saved.rows[0].id;
-  const facts = factsData?.facts?.["us-gaap"] || {};
+  const facts = { ...(factsData?.facts?.["us-gaap"] || {}), ...(factsData?.facts?.dei || {}) };
   let inserted = 0;
 
   for (const spec of specs) {
