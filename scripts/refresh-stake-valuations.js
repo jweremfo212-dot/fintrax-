@@ -18,7 +18,7 @@ async function main(){
   and (valuation_type ilike '%equity%' or valuation_type ilike '%market_cap%' or valuation_type ilike '%post_money%')
   order by as_of desc limit 1)v on true
  left join lateral(select close,trading_date,provider from private.market_daily_prices
-  where symbol=upper(coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker','')) and market='US'
+  where symbol=upper(coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker','')) and market='US' and provider='Newton Analytics'
   order by trading_date desc limit 1)p on true
  left join lateral(select value_numeric,as_of from private.intelligence_observations
   where entity_id=subject.id and metric_key='sec_shares_outstanding'
