@@ -1,7 +1,7 @@
 import pg from "pg";
 const { Pool } = pg;
 const pool = new Pool({ connectionString: process.env.POSTGRES_URL, ssl: process.env.PGSSL === "disable" ? false : { rejectUnauthorized: false }, max: 1 });
-const symbols = (process.env.FINTRAX_DAILY_PRICE_SYMBOLS || "AAPL,MSFT,NVDA,AMZN,GOOGL,META,BRK.B,LLY,AVGO,JPM,TSLA,WMT,ORCL,V,MA,XOM,COST,JNJ,HD,PG,ABBV,KO,CRM,BAC,AMD,NFLX,ADBE,CVX,PEP,MRK,LIN,CSCO,ACN,MCD,IBM,GE,DIS,QCOM,INTC,AMAT,TXN,UBER,PLTR,SHOP").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
+const symbols = (process.env.FINTRAX_DAILY_PRICE_SYMBOLS || "AAPL,MSFT,NVDA,AMZN,GOOGL,META,BRK.B,LLY,AVGO,JPM,TSLA,SPCX,WMT,ORCL,V,MA,XOM,COST,JNJ,HD,PG,ABBV,KO,CRM,BAC,AMD,NFLX,ADBE,CVX,PEP,MRK,LIN,CSCO,ACN,MCD,IBM,GE,DIS,QCOM,INTC,AMAT,TXN,UBER,PLTR,SHOP").split(",").map(x=>x.trim().toUpperCase()).filter(Boolean);
 const now = new Date();
 const date = now.toISOString().slice(0,10);
 const weekday = now.getUTCDay();
