@@ -76,7 +76,7 @@ export default async function handler(req,res) {
       const x=byOwner.get(p.id)||{count:0,valuedCount:0,total:0,currency:"USD"};
       return {id:p.id,name:p.canonical_name,slug:p.slug,countryCode:p.country_code,verificationStatus:p.verification_status,
         trackingStatus:p.attributes?.tracking_status||"unclassified",netWorth:p.net_worth==null?null:Number(p.net_worth),
-        netWorthCurrency:p.net_worth_currency||null,netWorthAsOf:p.net_worth_as_of||null,netWorthSource:p.net_worth_source||null,
+        netWorthCurrency:p.net_worth_currency||null,netWorthAsOf:p.net_worth_as_of||null,netWorthSource:p.net_worth_source==="komed3_forbes_rtb"?"Komed3 Real-Time Billionaires API (Forbes-derived)":p.net_worth_source||null,
         netWorthSourceUrl:p.net_worth_source_url||null,netWorthEvidence:p.net_worth_evidence||null,
         netWorthConfidence:p.net_worth_confidence==null?null:Number(p.net_worth_confidence),
         netWorthMethodology:p.net_worth_methodology||null,trackedStakeCount:x.count,
