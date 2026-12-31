@@ -79,7 +79,12 @@ export default async function handler(req,res) {
       if(s.value_numeric!=null && x.currency===(s.currency_code||"USD")) { x.total+=Number(s.value_numeric); x.valuedCount++; }
       byOwner.set(s.owner_entity_id,x);
     }
-    const people=peopleResult.rows.map(p=>{
+    const uniquePeopleRows=new Map();
+    for(const p of peopleResult.rows){
+      const identity=p.slug||p.id,existing=uniquePeopleRows.get(identity);
+      if(!existing||Number(p.net_worth||0)>Number(existing.net_worth||0))uniquePeopleRows.set(identity,p);
+    }
+    const people=[...uniquePeopleRows.values()].map(p=>{
       const x=byOwner.get(p.id)||{count:0,valuedCount:0,total:0,currency:"USD"};
       return {id:p.id,name:p.canonical_name,slug:p.slug,countryCode:p.country_code,verificationStatus:p.verification_status,
         trackingStatus:p.attributes?.tracking_status||"unclassified",wealthSources:Array.isArray(p.attributes?.wealth_sources)?p.attributes.wealth_sources:[],wealthIndustries:Array.isArray(p.attributes?.wealth_industries)?p.attributes.wealth_industries:[],reportedRank:p.attributes?.billionaire_rank??null,netWorth:p.net_worth==null?null:Number(p.net_worth),
