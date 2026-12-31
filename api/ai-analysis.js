@@ -73,7 +73,8 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return send(res, 405, { error: "Method not allowed." });
   }
-  const base = (process.env.TITAN_API_URL || "https://titan-3dey.onrender.com").replace(/\\/$/, "");
+  const baseValue = process.env.TITAN_API_URL || "https://titan-3dey.onrender.com";
+  const base = baseValue.endsWith("/") ? baseValue.slice(0, -1) : baseValue;
   const token = process.env.TITAN_SERVICE_TOKEN;
   if (!token) return send(res, 503, { error: "TITAN service connection is not configured." });
   const context = buildContext(req.body || {});
