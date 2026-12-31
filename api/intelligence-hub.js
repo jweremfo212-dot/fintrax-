@@ -40,14 +40,16 @@ export default async function handler(req,res){
    order by as_of desc nulls last,published_at desc nulls last
    limit 150`);
   if(mode==="all"||mode==="valuation")jobs.valuation=database.query(`
-   select e.id,e.canonical_name,e.country_code,e.identifiers->>'cik' as cik,
+   select distinct on(e.id,o.metric_key)
+    e.id,e.canonical_name,e.country_code,e.identifiers->>'cik' as cik,
     o.metric_key,o.value_numeric,o.currency_code,o.unit,o.period_start,o.period_end,o.as_of,o.published_at,
     o.source_key,o.source_url,o.evidence_class,o.confidence,o.methodology
    from private.intelligence_observations o
    join private.intelligence_entities e on e.id=o.entity_id
    where e.entity_type='company'
     and o.metric_key in ('sec_revenue','sec_net_income','sec_operating_income','sec_total_assets','sec_total_liabilities','sec_stockholders_equity','sec_operating_cash_flow','sec_cash_and_cash_equivalents')
-   order by e.canonical_name,o.metric_key,o.period_end desc nulls last
+   order by e.id,o.metric_key,o.period_end desc nulls last,o.published_at desc nulls last
+   limit 6000
   `);
   const entries=Object.entries(jobs);
   const settled=await Promise.allSettled(entries.map(([,promise])=>promise));
