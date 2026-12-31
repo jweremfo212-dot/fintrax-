@@ -53,9 +53,9 @@ export default async function handler(req,res){
     const response=await fetch(f.url,{headers:{"User-Agent":ua,Accept:"text/html"},signal:AbortSignal.timeout(12000)});
     if(!response.ok)return;
     const html=(await response.text()).slice(0,2500000);
-    const plain=html.replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\\s+/g," ");
+    const plain=html.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\s+/g," ");
     const itemCode=f.items.find(x=>["2.01","1.01","5.02"].includes(x.code))?.code;
-    const pattern=itemCode==="2.01"?/Item\\s+2\\.01/i:itemCode==="1.01"?/Item\\s+1\\.01/i:/Item\\s+5\\.02/i;
+    const pattern=itemCode==="2.01"?/Item\s+2\.01/i:itemCode==="1.01"?/Item\s+1\.01/i:/Item\s+5\.02/i;
     const match=pattern.exec(plain);
     if(match)f.summary=plain.slice(match.index,match.index+1800).trim();
    }catch(error){console.warn("Could not retrieve filing detail:",f.accession);}
