@@ -12,15 +12,21 @@ if (weekday === 0 || weekday === 6 || utcMinutes < 22*60+15) { console.log("Dail
 function normalizeRows(payload) {
   const root = payload?.data ?? payload?.prices ?? payload?.result ?? payload;
   if (Array.isArray(root)) {
-    if (root.length && Array.isArray(root[0])) return root;
-    if (root.length && typeof root[0] === "object") return root.map(x=>[x.date ?? x.timestamp ?? x[0], x.open ?? x[1], x.close ?? x[4]]);
+    if (root.length && Array.isArray(root[0])) {
+      if (root[0].length >= 6) return root;
+      if (root.length >= 6 && root.every(Array.isArray)) {
+        const [dates,opens,highs,lows,closes,volumes]=root;
+        return dates.map((d,i)=>[d,opens[i],highs[i],lows[i],closes[i],volumes[i]]);
+      }
+    }
+    if (root.length && typeof root[0] === "object") return root.map(x=>[x.date ?? x.timestamp ?? x[0],x.open ?? x[1],x.high ?? x[2],x.low ?? x[3],x.close ?? x[4],x.volume ?? x[5]]);
   }
   if (root && typeof root === "object") {
-    const dateCol = root["0"] ?? root.date ?? root.dates;
-    const openCol = root["1"] ?? root.open ?? root.opens;
-    const closeCol = root["4"] ?? root.close ?? root.closes;
-    if (Array.isArray(dateCol) && Array.isArray(openCol) && Array.isArray(closeCol)) return dateCol.map((d,i)=>[d,openCol[i],closeCol[i]]);
-    if (Array.isArray(root.rows)) return normalizeRows(root.rows);
+    const dateCol=root["0"]??root.date??root.dates,openCol=root["1"]??root.open??root.opens;
+    const highCol=root["2"]??root.high??root.highs,lowCol=root["3"]??root.low??root.lows;
+    const closeCol=root["4"]??root.close??root.closes,volumeCol=root["5"]??root.volume??root.volumes;
+    if(Array.isArray(dateCol)&&Array.isArray(openCol)&&Array.isArray(closeCol))return dateCol.map((d,i)=>[d,openCol[i],highCol?.[i],lowCol?.[i],closeCol[i],volumeCol?.[i]]);
+    if(Array.isArray(root.rows))return normalizeRows(root.rows);
   }
   throw new Error("Newton Analytics returned an unrecognised daily-price response format.");
 }
@@ -42,7 +48,7 @@ try {
         const url=new URL("https://api.newtonanalytics.com/price/");
         url.searchParams.set("ticker",symbol.toLowerCase());
         url.searchParams.set("interval","1d");
-        url.searchParams.set("dataType","014");
+        url.searchParams.set("dataType","012345");
         url.searchParams.set("observations","2");
         const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
         if(!response.ok) throw new Error("HTTP "+response.status);
@@ -51,12 +57,12 @@ try {
         const rows=normalizeRows(payload);
         for(const row of rows.slice(0,2)){
           const tradingDate=asDate(row[0]);
-          const open=Number(row[1]), close=Number(row[2]);
+          const open=Number(row[1]),high=Number(row[2]),low=Number(row[3]),close=Number(row[4]),volume=Number(row[5]);
           if(!Number.isFinite(open)||!Number.isFinite(close)) throw new Error("Missing opening or closing price.");
-          await client.query(`insert into private.market_daily_prices(symbol,market,trading_date,open,close,currency,provider,feed,source_url)
-            values($1,'US',$2,$3,$4,'USD','Newton Analytics','daily','https://newtonanalytics.com/docs/api/stockprice.php')
-            on conflict(symbol,market,trading_date) do update set open=excluded.open,close=excluded.close,retrieved_at=now(),provider=excluded.provider,feed=excluded.feed`,
-            [symbol,tradingDate,open,close]);
+          await client.query(`insert into private.market_daily_prices(symbol,market,trading_date,open,high,low,close,volume,currency,provider,feed,source_url)
+            values($1,'US',$2,$3,$4,$5,$6,$7,'USD','Newton Analytics','daily','https://newtonanalytics.com/docs/api/stockprice.php')
+            on conflict(symbol,market,trading_date) do update set open=excluded.open,high=excluded.high,low=excluded.low,close=excluded.close,volume=excluded.volume,retrieved_at=now(),provider=excluded.provider,feed=excluded.feed`,
+            [symbol,tradingDate,open,Number.isFinite(high)?high:null,Number.isFinite(low)?low:null,close,Number.isFinite(volume)?volume:null]);
           saved++;
         }
       } catch(error) { failures.push(symbol+": "+String(error?.message||error).slice(0,120)); }
