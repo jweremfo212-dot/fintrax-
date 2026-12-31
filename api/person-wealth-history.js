@@ -13,12 +13,17 @@ export default async function handler(req,res){
   if(!response.ok)throw new Error("Daily wealth history source HTTP "+response.status);
   const raw=await response.text();
   const points=raw.trim().split(/\r?\n/).map(line=>{
-    const parts=line.trim().split(/\s+/);if(parts.length<5)return null;
+    const parts=line.trim().split(/\s+/);if(parts.length<3)return null;
     const [date,rank,networth,change,changePct]=parts.map((x,i)=>i===0?x:Number(x));
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!Number.isFinite(networth))return null;
-    return {asOf:date,value:Math.round(networth*1000000),currency:"USD",rank:Number(rank),dailyChange:Math.round(Number(change)*1000000),dailyChangePercent:Number(changePct),source:"Komed3 Forbes-derived daily wealth history"};
+    return {asOf:date,value:Math.round(networth*1000000),currency:"USD",rank:Number(rank),dailyChange:Math.round(Number(change||0)*1000000),dailyChangePercent:Number(changePct||0),source:"Komed3 Forbes-derived daily wealth history"};
   }).filter(Boolean);
   if(!points.length)throw new Error("No valid daily wealth observations were returned.");
+  for(let i=1;i<points.length;i++){
+    const previous=points[i-1],current=points[i];
+    current.dailyChange=current.value-previous.value;
+    current.dailyChangePercent=previous.value?current.dailyChange/previous.value*100:0;
+  }
   let intraday=[];
   try{
    const database=db();
