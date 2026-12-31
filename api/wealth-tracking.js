@@ -15,6 +15,45 @@ export default async function handler(req,res) {
   if(req.method!=="GET") { res.setHeader("Allow","GET"); return send(res,405,{error:"Method not allowed."}); }
   try {
     const db=getPool();
+    if (String(req.query?.summary||"")==="people") {
+      const result=await db.query(`select p.id,p.canonical_name,p.slug,p.country_code,p.verification_status,p.attributes,
+        n.value_numeric as net_worth,n.currency_code as net_worth_currency,n.as_of as net_worth_as_of,
+        n.source_key as net_worth_source,n.source_url as net_worth_source_url,
+        prior.value_numeric as previous_net_worth,prior.as_of as previous_net_worth_as_of
+        from private.intelligence_entities p
+        left join lateral (select value_numeric,currency_code,as_of,source_key,source_url
+          from private.intelligence_observations where entity_id=p.id
+          and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth')
+          order by coalesce(as_of,published_at,retrieved_at) desc,
+            case source_key when 'forbes_real_time_billionaires' then 0 when 'komed3_forbes_rtb' then 1 else 2 end
+          limit 1) n on true
+        left join lateral (select value_numeric,as_of from private.intelligence_observations where entity_id=p.id
+          and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth') and source_key=n.source_key
+          and coalesce(as_of,published_at,retrieved_at) < coalesce(n.as_of,'infinity'::timestamptz)
+          order by coalesce(as_of,published_at,retrieved_at) desc limit 1) prior on true
+        where p.entity_type='person' and coalesce(p.attributes->>'lifecycle_status','living') <> 'deceased'
+        order by n.value_numeric desc nulls last,p.canonical_name limit 100`);
+      const unique=new Map();
+      for(const p of result.rows){
+        const key=p.slug||p.id,old=unique.get(key);
+        const d=Date.parse(p.net_worth_as_of||0),od=Date.parse(old?.net_worth_as_of||0);
+        const pr=p.net_worth_source==="forbes_real_time_billionaires"?2:1,opr=old?.net_worth_source==="forbes_real_time_billionaires"?2:1;
+        if(!old||d>od||(d===od&&pr>opr))unique.set(key,p);
+      }
+      const people=[...unique.values()].map(p=>({id:p.id,name:p.canonical_name,slug:p.slug,countryCode:p.country_code,
+        verificationStatus:p.verification_status,netWorth:p.net_worth==null?null:Number(p.net_worth),
+        netWorthCurrency:p.net_worth_currency||"USD",netWorthAsOf:p.net_worth_as_of||null,
+        netWorthSource:p.net_worth_source==="komed3_forbes_rtb"?"Komed3 Forbes-derived billionaire dataset":
+          p.net_worth_source==="forbes_real_time_billionaires"?"Forbes Real-Time Billionaires":p.net_worth_source||null,
+        netWorthSourceUrl:p.net_worth_source_url||null,
+        previousNetWorth:p.previous_net_worth==null?null:Number(p.previous_net_worth),
+        previousNetWorthAsOf:p.previous_net_worth_as_of||null,
+        dailyChange:p.net_worth!=null&&p.previous_net_worth!=null?Number(p.net_worth)-Number(p.previous_net_worth):null,
+        dailyChangePercent:p.net_worth!=null&&p.previous_net_worth!=null&&Number(p.previous_net_worth)!==0?
+          (Number(p.net_worth)-Number(p.previous_net_worth))/Number(p.previous_net_worth)*100:null
+      }));
+      return send(res,200,{generatedAt:new Date().toISOString(),people});
+    }
     const [peopleResult,stakeResult,companyResult]=await Promise.all([
       db.query(`select p.id,p.canonical_name,p.slug,p.country_code,p.verification_status,p.attributes,
         n.value_numeric as net_worth,n.currency_code as net_worth_currency,n.as_of as net_worth_as_of,
