@@ -140,7 +140,8 @@ server.listen(port, "0.0.0.0", () => {
     .then(() => console.info("FINTRAX database warm-up completed."))
     .catch(error => console.error("FINTRAX database warm-up failed:", error instanceof Error ? error.message : "unknown"));
   if (process.env.TITAN_SELF_TEST === "1" && process.env.TITAN_SERVICE_TOKEN) {
-    const titanBase = (process.env.TITAN_API_URL || "https://titan-3dey.onrender.com").replace(/\\/$/, "");
+    const titanBaseValue = process.env.TITAN_API_URL || "https://titan-3dey.onrender.com";
+    const titanBase = titanBaseValue.endsWith("/") ? titanBaseValue.slice(0, -1) : titanBaseValue;
     fetch(titanBase + "/api/internal/fintrax/news-brief", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-titan-service-token": process.env.TITAN_SERVICE_TOKEN },
