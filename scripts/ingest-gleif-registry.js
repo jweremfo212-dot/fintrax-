@@ -14,7 +14,7 @@ const pool = new Pool({
 });
 
 const sourceKey = "gleif_lei";
-const pageSize = 200;
+const pageSize = 100;
 const pagesPerRun = 5;
 const apiBase = "https://api.gleif.org/api/v1/lei-records";
 let runId;
@@ -51,7 +51,7 @@ async function main() {
       headers: { "Accept": "application/vnd.api+json" },
       signal: AbortSignal.timeout(30000)
     });
-    if (!response.ok) throw new Error("GLEIF API returned HTTP " + response.status);
+    if (!response.ok) { const detail = (await response.text()).slice(0, 800); throw new Error("GLEIF API returned HTTP " + response.status + ": " + detail); }
     const payload = await response.json();
     const records = Array.isArray(payload.data) ? payload.data : [];
     const reportedLastPage = payload.meta?.pagination?.lastPage ?? payload.meta?.pagination?.last_page;
