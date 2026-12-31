@@ -45,9 +45,23 @@ export default async function handler(req,res){
    const accession=recent.accessionNumber[i],doc=recent.primaryDocument[i],date=recent.filingDate[i];
    filings.push({form,label:formLabels[form]||form,date,reportDate:recent.reportDate?.[i]||null,items:items.map(code=>({code,label:itemLabels[code]||"SEC filing item"})),accession,url:filingUrl(company.cik,accession,doc),document:doc,description:recent.primaryDocDescription?.[i]||""});
   }
+  const businessEvents=filings.filter(f=>f.form==="8-K"&&f.items.some(x=>["1.01","1.02","2.01","2.05","2.06","5.02","8.01"].includes(x.code)));
+  const detailedEvents=businessEvents.filter(f=>f.items.some(x=>["2.01","1.01","5.02"].includes(x.code))).slice(0,5);
+  await Promise.all(detailedEvents.map(async f=>{
+   try{
+    const ua=process.env.FINTRAX_SEC_USER_AGENT;
+    const response=await fetch(f.url,{headers:{"User-Agent":ua,Accept:"text/html"},signal:AbortSignal.timeout(12000)});
+    if(!response.ok)return;
+    const html=(await response.text()).slice(0,2500000);
+    const plain=html.replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/\\s+/g," ");
+    const itemCode=f.items.find(x=>["2.01","1.01","5.02"].includes(x.code))?.code;
+    const pattern=itemCode==="2.01"?/Item\\s+2\\.01/i:itemCode==="1.01"?/Item\\s+1\\.01/i:/Item\\s+5\\.02/i;
+    const match=pattern.exec(plain);
+    if(match)f.summary=plain.slice(match.index,match.index+1800).trim();
+   }catch(error){console.warn("Could not retrieve filing detail:",f.accession);}
+  }));
   const formerNames=(submissions.formerNames||[]).map(x=>({name:x.name,from:x.from,to:x.to})).slice(0,30);
   const acquisitionFilings=filings.filter(f=>f.form==="8-K"&&f.items.some(x=>x.code==="2.01"));
-  const businessEvents=filings.filter(f=>f.form==="8-K"&&f.items.some(x=>["1.01","1.02","2.01","2.05","2.06","5.02","8.01"].includes(x.code)));
   const latestClose=price?.close==null?null:Number(price.close),shareCount=shares?.value_numeric==null?null:Number(shares.value_numeric);
   const marketCap=latestClose!=null&&shareCount!=null?latestClose*shareCount:null;
   return send(res,200,{
