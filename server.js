@@ -139,4 +139,22 @@ server.listen(port, "0.0.0.0", () => {
   db().query("select 1")
     .then(() => console.info("FINTRAX database warm-up completed."))
     .catch(error => console.error("FINTRAX database warm-up failed:", error instanceof Error ? error.message : "unknown"));
+  if (process.env.TITAN_SELF_TEST === "1" && process.env.TITAN_SERVICE_TOKEN) {
+    const titanBase = (process.env.TITAN_API_URL || "https://titan-3dey.onrender.com").replace(/\\/$/, "");
+    fetch(titanBase + "/api/internal/fintrax/news-brief", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-titan-service-token": process.env.TITAN_SERVICE_TOKEN },
+      body: JSON.stringify({
+        title: "FINTRAX and TITAN internal integration check",
+        source: "FINTRAX internal smoke test",
+        excerpt: "This is a private service connectivity test, not a public news report. Return a short confirmation that the source material is insufficient for a real news article.",
+        url: "https://fintrax-zfue.onrender.com/news.html"
+      }),
+      signal: AbortSignal.timeout(65000)
+    }).then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.analysis) throw new Error("TITAN integration returned HTTP " + response.status);
+      console.info("FINTRAX TITAN integration smoke test succeeded:", JSON.stringify({ provider: result.provider, model: result.model }));
+    }).catch(error => console.error("FINTRAX TITAN integration smoke test failed:", error instanceof Error ? error.message : "unknown"));
+  }
 });
