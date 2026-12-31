@@ -30,7 +30,7 @@ export default async function handler(req,res) {
           limit 1) n on true
         left join lateral (select value_numeric,as_of from private.intelligence_observations where entity_id=p.id
           and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth') and source_key=n.source_key
-          and coalesce(as_of,published_at,retrieved_at) < coalesce(n.as_of,n.published_at,n.retrieved_at)
+          and coalesce(as_of,published_at,retrieved_at) < coalesce(n.as_of,'infinity'::timestamptz)
           order by coalesce(as_of,published_at,retrieved_at) desc limit 1) prior on true
         where p.entity_type='person' and coalesce(p.attributes->>'lifecycle_status','living') <> 'deceased' order by n.value_numeric desc nulls last,p.canonical_name limit 5000`),
       db.query(`select o.id as ownership_id,o.owner_entity_id,o.subject_entity_id,
