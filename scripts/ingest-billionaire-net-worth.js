@@ -37,7 +37,7 @@ async function main(){
    returning e.id,e.canonical_name
  ), inserted as (
    insert into private.intelligence_entities(entity_type,canonical_name,slug,country_code,attributes,verification_status)
-   select 'person',src.name,src.slug,src.country,jsonb_build_object('billionaire_rank',src.rank,'wealth_industries',src.industry,'wealth_sources',src.wealth_sources,'wealth_feed','komed3_forbes_rtb','wealth_feed_as_of',src.feed_date),'reported'
+   select 'person',src.name,src.slug,src.country,jsonb_build_object('billionaire_rank',src.rank,'wealth_industries',src.industry,'wealth_sources',src.wealth_sources,'wealth_feed','komed3_forbes_rtb','wealth_feed_as_of',src.feed_date),'unverified'
    from src where not exists(select 1 from private.intelligence_entities e where e.entity_type='person' and lower(e.canonical_name)=lower(src.name))
    returning id,canonical_name
  ), matched as (
