@@ -1,4 +1,4 @@
-const ALLOWED={all:'(business OR finance OR company OR markets OR economy OR acquisition OR merger OR billionaire OR investment)',deals:'(acquisition OR merger OR takeover OR divestiture OR IPO OR investment)',companies:'(company OR corporate OR earnings OR CEO OR regulation OR bankruptcy)',wealth:'(billionaire OR investor OR wealth OR family office OR hedge fund)',technology:'(technology OR artificial intelligence OR semiconductor OR cloud computing OR data center)',africa:'(Africa business OR Ghana economy OR African investment OR African companies OR African banking)'};
+const ALLOWED={all:'(business OR finance OR markets OR acquisition OR merger OR investment)',deals:'(acquisition OR merger OR takeover OR divestiture OR IPO OR investment)',companies:'(company OR corporate OR earnings OR CEO OR regulation OR bankruptcy)',wealth:'(billionaire OR investor OR wealth OR family office OR hedge fund)',technology:'(technology OR artificial intelligence OR semiconductor OR cloud computing OR data center)',africa:'(Africa business OR Ghana economy OR African investment OR African companies OR African banking)'};
 function send(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control",status===200?"public, s-maxage=300, stale-while-revalidate=900":"no-store");res.end(JSON.stringify(body));}
 export default async function handler(req,res){
  if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed."});}
@@ -9,10 +9,10 @@ export default async function handler(req,res){
   endpoint.searchParams.set("query",ALLOWED[category]);
   endpoint.searchParams.set("mode","ArtList");
   endpoint.searchParams.set("format","json");
-  endpoint.searchParams.set("maxrecords","50");
+  endpoint.searchParams.set("maxrecords","30");
   endpoint.searchParams.set("sort","DateDesc");
   endpoint.searchParams.set("timespan","7d");
-  const response=await fetch(endpoint,{headers:{"User-Agent":"FINTRAX News Intelligence/1.0","Accept":"application/json"},signal:AbortSignal.timeout(12000)});
+  const response=await fetch(endpoint,{headers:{"User-Agent":"FINTRAX News Intelligence/1.0","Accept":"application/json"},signal:AbortSignal.timeout(25000)});
   if(!response.ok)throw new Error("News source returned HTTP "+response.status);
   const payload=await response.json();
   const seen=new Set();
