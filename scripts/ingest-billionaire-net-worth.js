@@ -10,7 +10,7 @@ async function getText(path){
 }
 async function main(){
  const latestText=(await getText("latest")).trim();
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(latestText)) throw new Error("Unexpected billionaire feed latest-date response: "+latestText.slice(0,80));
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(latestText)) throw new Error("Unexpected billionaire feed latest-date response: "+latestText.slice(0,80));
  const asOf=latestText;
  const payload=JSON.parse(await getText("list/rtb/"+asOf));
  if(payload.date!==asOf||!Array.isArray(payload.list)||payload.list.length<1000) throw new Error("Billionaire source list failed date/coverage validation.");
