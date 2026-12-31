@@ -14,7 +14,7 @@
 <script>
 const esc=v=>String(v??"—").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const date=v=>v?new Date(v).toLocaleDateString():"Date unavailable";
-const money=(v,c)=>v==null?"Not yet sourced":new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD",maximumFractionDigits:0}).format(Number(v));
+const money=(v,c)=>v==null?"Not yet sourced":new Intl.NumberFormat("en-US",{style:"currency",currency:c||"USD",notation:"compact",maximumFractionDigits:2}).format(Number(v));
 const logo=(ticker,name)=>{const url=window.FINTRAX_BRANDS?.logoUrl(ticker,name);const initials=window.FINTRAX_BRANDS?.initials(name||ticker)||String(ticker||name||"?").slice(0,2).toUpperCase();return '<span class="company-logo">'+(url?'<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove();this.parentElement.textContent=\''+esc(initials)+'\'">':esc(initials))+'</span>';};
 async function load(){
  const status=document.getElementById("status");
