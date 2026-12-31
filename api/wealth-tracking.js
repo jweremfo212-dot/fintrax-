@@ -25,9 +25,9 @@ export default async function handler(req,res) {
           from private.intelligence_observations where entity_id=p.id
           and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth')
           order by coalesce(as_of,published_at,retrieved_at) desc limit 1) n on true
-        where p.entity_type='person' order by p.canonical_name limit 500`),
+        where p.entity_type='person' order by n.value_numeric desc nulls last,p.canonical_name limit 500`),
       db.query(`select distinct on (s.ownership_id) s.ownership_id,s.owner_entity_id,s.subject_entity_id,
-        owner.canonical_name as owner_name,subject.canonical_name as company_name,s.value_numeric,s.currency_code,
+        owner.canonical_name as owner_name,subject.canonical_name as company_name,coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker') as ticker,s.value_numeric,s.currency_code,
         s.valuation_method,s.share_price,s.share_price_date,s.company_value,s.company_value_date,
         s.valuation_date,s.as_of,s.source_key,s.source_url,s.confidence,o.stake_percent,o.shares,o.ownership_type
         from private.intelligence_stake_valuations s
@@ -35,7 +35,7 @@ export default async function handler(req,res) {
         join private.intelligence_entities subject on subject.id=s.subject_entity_id
         join private.intelligence_ownership o on o.id=s.ownership_id
         order by s.ownership_id,s.valuation_date desc,s.as_of desc limit 2000`),
-      db.query(`select e.id,e.canonical_name,e.country_code,
+      db.query(`select e.id,e.canonical_name,e.country_code,coalesce(e.identifiers->>'ticker',e.attributes->>'ticker') as ticker,
         v.valuation_type,v.value_numeric as reported_value,v.currency_code,v.as_of as valuation_as_of,
         v.source_key,v.source_url,v.evidence_class,v.confidence,v.methodology,
         p.close as closing_price,p.trading_date as price_date,p.provider,
@@ -81,9 +81,9 @@ export default async function handler(req,res) {
       coverage:{peopleTracked:people.length,peopleWithSourcedNetWorth:people.filter(p=>p.netWorth!==null).length,
         ownershipRelationshipsValued:stakeResult.rows.length,peopleWithTrackedStakes:people.filter(p=>p.trackedStakeCount>0).length,companiesWithValuation:companyResult.rows.length},
       people,
-      companyValuations:companyResult.rows.map(v=>({companyId:v.id,companyName:v.canonical_name,countryCode:v.country_code,value:v.displayed_value==null?null:Number(v.displayed_value),currency:v.currency_code||"USD",valuationType:v.displayed_method,asOf:v.displayed_as_of,reportedValuation:v.reported_value==null?null:Number(v.reported_value),source:v.source_key||v.provider||"SEC EDGAR + daily closing prices",sourceUrl:v.source_url||"https://www.sec.gov/edgar",evidenceClass:v.evidence_class||"derived_estimate",confidence:v.confidence==null?null:Number(v.confidence),methodology:v.methodology||v.displayed_method,sharePrice:v.closing_price==null?null:Number(v.closing_price),sharePriceDate:v.price_date,sharesOutstanding:v.shares_outstanding==null?null:Number(v.shares_outstanding)})),
+      companyValuations:companyResult.rows.map(v=>({companyId:v.id,companyName:v.canonical_name,ticker:v.ticker,countryCode:v.country_code,value:v.displayed_value==null?null:Number(v.displayed_value),currency:v.currency_code||"USD",valuationType:v.displayed_method,asOf:v.displayed_as_of,reportedValuation:v.reported_value==null?null:Number(v.reported_value),source:v.source_key||v.provider||"SEC EDGAR + daily closing prices",sourceUrl:v.source_url||"https://www.sec.gov/edgar",evidenceClass:v.evidence_class||"derived_estimate",confidence:v.confidence==null?null:Number(v.confidence),methodology:v.methodology||v.displayed_method,sharePrice:v.closing_price==null?null:Number(v.closing_price),sharePriceDate:v.price_date,sharesOutstanding:v.shares_outstanding==null?null:Number(v.shares_outstanding)})),
       stakes:stakeResult.rows.map(s=>({ownershipId:s.ownership_id,ownerEntityId:s.owner_entity_id,ownerName:s.owner_name,
-        companyName:s.company_name,ownershipType:s.ownership_type,stakePercent:s.stake_percent==null?null:Number(s.stake_percent),
+        companyName:s.company_name,ticker:s.ticker,ownershipType:s.ownership_type,stakePercent:s.stake_percent==null?null:Number(s.stake_percent),
         shares:s.shares==null?null:Number(s.shares),value:s.value_numeric==null?null:Number(s.value_numeric),
         currency:s.currency_code,valuationMethod:s.valuation_method,sharePrice:s.share_price==null?null:Number(s.share_price),
         sharePriceDate:s.share_price_date,companyValue:s.company_value==null?null:Number(s.company_value),
