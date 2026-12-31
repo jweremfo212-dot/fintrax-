@@ -19,6 +19,7 @@
 .portrait-missing{display:grid;place-items:center;height:100%;min-height:220px;color:#9fe5d2;font-size:48px;font-weight:900;background:radial-gradient(circle at 50% 40%,#176a60,#071522 70%)}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr) 165px}.identity{grid-column:1/-1;max-width:none}.hero-portrait{grid-column:2;grid-row:1}}
 @media(max-width:760px){.hero{grid-template-columns:1fr}.hero-portrait{grid-column:auto;grid-row:auto;max-width:320px}.hero-portrait img{height:270px}.identity{grid-column:auto}}
+.identity span:nth-of-type(2){display:block;color:var(--green);font-size:clamp(22px,3vw,30px);font-weight:950;letter-spacing:-1px;line-height:1.2;margin:9px 0;text-shadow:0 0 24px #14d39735}
 </style></head><body><div class="shell"><header class="top"><a class="brand" href="/">FIN<span>TRAX</span></a><a class="back" href="/wealth.html">← Wealth Intelligence directory</a></header><main id="profile"><div class="notice">Loading dossier…</div></main><footer class="foot"><span>FINTRAX · INDIVIDUAL INTELLIGENCE</span><span>FACTS · ESTIMATES · ATTRIBUTION · TIMESTAMPS</span></footer></div>
 <script src="/assets/wealth-portraits.js"></script><script>
 const profiles={
@@ -62,7 +63,7 @@ ambitions:[
 ["Sustainable energy and electric transport","Tesla's stated mission and product portfolio cover electric vehicles, batteries and solar/energy products. Treat corporate mission statements as company objectives."],
 ["Brain-computer interfaces","Neuralink's stated work concerns brain-machine interfaces. Clinical and commercial progress must be tracked through regulatory records and peer-reviewed evidence, not promotional claims."]
 ],
-wealth:"No live net-worth figure is displayed in this dossier. Musk's wealth is highly sensitive to public share prices, private-company valuations, ownership percentages, financing, dilution, pledged equity and compensation awards. FINTRAX will add a dated estimate only when the estimator, timestamp, methodology and relevant ownership inputs can be cited together.",
+netWorth:"US$940.3 billion",netWorthAsOf:"30 Dec 2026 · 13:35 EST",netWorthSource:"Forbes Real-Time Billionaires",wealth:"Forbes Real-Time Billionaires listed Musk at US$940.3 billion as of 30 December 2026, 13:35 EST. This is a third-party estimate, not a FINTRAX calculation. The estimate is sensitive to public share prices, private-company valuations, ownership percentages, financing, dilution, pledged equity and compensation awards. FINTRAX separately tracks underlying stakes where dated ownership and valuation evidence are available.",
 risks:"Relevant research areas include governance and related-party transactions, key-person concentration, regulatory and product-liability exposure, capital intensity, execution risk, private-company valuation uncertainty and the distinction between announced objectives and delivered results.",
 sources:[
 ["Tesla Investor Relations — Elon Musk biography and roles","https://ir.tesla.com/corporate/elon-musk","Corporate biography and dated role history."],
