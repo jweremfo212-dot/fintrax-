@@ -14,8 +14,11 @@ async function main(){
  const asOf=latestText;
  const sourceKey="komed3_forbes_rtb";
  const prior=await pool.query("select count(*)::int as records,max(as_of)::date as source_date from private.intelligence_observations where source_key=$1 and metric_key='estimated_net_worth_usd'",[sourceKey]);
- if(prior.rows[0]?.source_date && String(prior.rows[0].source_date).slice(0,10)>=asOf && Number(prior.rows[0].records||0)>=1000){
-  console.log(JSON.stringify({job:"billionaire_net_worth_ingestion",status:"skipped",sourceDate:asOf,reason:"This source snapshot is already ingested.",existingRecords:prior.rows[0].records}));
+ const priorDate=prior.rows[0]?.source_date instanceof Date
+  ? prior.rows[0].source_date.toISOString().slice(0,10)
+  : String(prior.rows[0]?.source_date||"").slice(0,10);
+ if(priorDate===asOf && Number(prior.rows[0]?.records||0)>=1000){
+  console.log(JSON.stringify({job:"billionaire_net_worth_ingestion",status:"skipped",sourceDate:asOf,reason:"This exact source snapshot is already ingested.",existingRecords:prior.rows[0].records}));
   return;
  }
  const payload=JSON.parse(await getText("list/rtb/"+asOf));
