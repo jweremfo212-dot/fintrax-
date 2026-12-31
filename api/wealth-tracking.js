@@ -26,15 +26,21 @@ export default async function handler(req,res) {
           and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth')
           order by coalesce(as_of,published_at,retrieved_at) desc limit 1) n on true
         where p.entity_type='person' order by n.value_numeric desc nulls last,p.canonical_name limit 500`),
-      db.query(`select distinct on (s.ownership_id) s.ownership_id,s.owner_entity_id,s.subject_entity_id,
-        owner.canonical_name as owner_name,subject.canonical_name as company_name,coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker') as ticker,s.value_numeric,s.currency_code,
-        s.valuation_method,s.share_price,s.share_price_date,s.company_value,s.company_value_date,
-        s.valuation_date,s.as_of,s.source_key,s.source_url,s.confidence,o.stake_percent,o.shares,o.ownership_type
-        from private.intelligence_stake_valuations s
-        join private.intelligence_entities owner on owner.id=s.owner_entity_id
-        join private.intelligence_entities subject on subject.id=s.subject_entity_id
-        join private.intelligence_ownership o on o.id=s.ownership_id
-        order by s.ownership_id,s.valuation_date desc,s.as_of desc limit 2000`),
+      db.query(`select o.id as ownership_id,o.owner_entity_id,o.subject_entity_id,
+        owner.canonical_name as owner_name,subject.canonical_name as company_name,coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker') as ticker,
+        s.value_numeric,coalesce(s.currency_code,'USD') as currency_code,
+        coalesce(s.valuation_method,'Not yet valued: no eligible current company valuation or public daily price input') as valuation_method,
+        s.share_price,s.share_price_date,s.company_value,s.company_value_date,
+        s.valuation_date,coalesce(s.as_of,o.as_of) as as_of,coalesce(s.source_key,o.source_key) as source_key,
+        coalesce(s.source_url,o.source_url) as source_url,coalesce(s.confidence,o.confidence) as confidence,
+        o.stake_percent,o.shares,o.ownership_type
+        from private.intelligence_ownership o
+        join private.intelligence_entities owner on owner.id=o.owner_entity_id
+        join private.intelligence_entities subject on subject.id=o.subject_entity_id
+        left join lateral(select value_numeric,currency_code,valuation_method,share_price,share_price_date,company_value,company_value_date,valuation_date,as_of,source_key,source_url,confidence
+          from private.intelligence_stake_valuations where ownership_id=o.id order by valuation_date desc,as_of desc limit 1)s on true
+        where owner.entity_type='person' and subject.entity_type='company'
+        order by o.id limit 2000`),
       db.query(`select e.id,e.canonical_name,e.country_code,coalesce(e.identifiers->>'ticker',e.attributes->>'ticker') as ticker,
         v.valuation_type,v.value_numeric as reported_value,v.currency_code,v.as_of as valuation_as_of,
         v.source_key,v.source_url,v.evidence_class,v.confidence,v.methodology,
@@ -61,25 +67,25 @@ export default async function handler(req,res) {
     ]);
     const byOwner=new Map();
     for(const s of stakeResult.rows) {
-      const x=byOwner.get(s.owner_entity_id)||{count:0,total:0,currency:s.currency_code||"USD"};
+      const x=byOwner.get(s.owner_entity_id)||{count:0,valuedCount:0,total:0,currency:s.currency_code||"USD"};
       x.count++;
-      if(s.value_numeric!=null && x.currency===(s.currency_code||"USD")) x.total+=Number(s.value_numeric);
+      if(s.value_numeric!=null && x.currency===(s.currency_code||"USD")) { x.total+=Number(s.value_numeric); x.valuedCount++; }
       byOwner.set(s.owner_entity_id,x);
     }
     const people=peopleResult.rows.map(p=>{
-      const x=byOwner.get(p.id)||{count:0,total:0,currency:"USD"};
+      const x=byOwner.get(p.id)||{count:0,valuedCount:0,total:0,currency:"USD"};
       return {id:p.id,name:p.canonical_name,slug:p.slug,countryCode:p.country_code,verificationStatus:p.verification_status,
         trackingStatus:p.attributes?.tracking_status||"unclassified",netWorth:p.net_worth==null?null:Number(p.net_worth),
         netWorthCurrency:p.net_worth_currency||null,netWorthAsOf:p.net_worth_as_of||null,netWorthSource:p.net_worth_source||null,
         netWorthSourceUrl:p.net_worth_source_url||null,netWorthEvidence:p.net_worth_evidence||null,
         netWorthConfidence:p.net_worth_confidence==null?null:Number(p.net_worth_confidence),
         netWorthMethodology:p.net_worth_methodology||null,trackedStakeCount:x.count,
-        trackedStakeValue:x.count&&x.total!==null?x.total:null,trackedStakeCurrency:x.currency};
+        trackedStakeValue:x.valuedCount?x.total:null,trackedStakeCurrency:x.currency};
     });
     return send(res,200,{
       generatedAt:new Date().toISOString(),
       coverage:{peopleTracked:people.length,peopleWithSourcedNetWorth:people.filter(p=>p.netWorth!==null).length,
-        ownershipRelationshipsValued:stakeResult.rows.length,peopleWithTrackedStakes:people.filter(p=>p.trackedStakeCount>0).length,companiesWithValuation:companyResult.rows.length},
+        ownershipRelationshipsTracked:stakeResult.rows.length,ownershipRelationshipsValued:stakeResult.rows.filter(s=>s.value_numeric!==null).length,peopleWithTrackedStakes:people.filter(p=>p.trackedStakeCount>0).length,companiesWithValuation:companyResult.rows.length},
       people,
       companyValuations:companyResult.rows.map(v=>({companyId:v.id,companyName:v.canonical_name,ticker:v.ticker,countryCode:v.country_code,value:v.displayed_value==null?null:Number(v.displayed_value),currency:v.currency_code||"USD",valuationType:v.displayed_method,asOf:v.displayed_as_of,reportedValuation:v.reported_value==null?null:Number(v.reported_value),source:v.source_key||v.provider||"SEC EDGAR + daily closing prices",sourceUrl:v.source_url||"https://www.sec.gov/edgar",evidenceClass:v.evidence_class||"derived_estimate",confidence:v.confidence==null?null:Number(v.confidence),methodology:v.methodology||v.displayed_method,sharePrice:v.closing_price==null?null:Number(v.closing_price),sharePriceDate:v.price_date,sharesOutstanding:v.shares_outstanding==null?null:Number(v.shares_outstanding)})),
       stakes:stakeResult.rows.map(s=>({ownershipId:s.ownership_id,ownerEntityId:s.owner_entity_id,ownerName:s.owner_name,
