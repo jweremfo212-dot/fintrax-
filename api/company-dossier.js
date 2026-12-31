@@ -7,6 +7,20 @@ async function secJson(url){const ua=process.env.FINTRAX_SEC_USER_AGENT;if(!ua)t
 const itemLabels={"1.01":"Entry into a material definitive agreement","1.02":"Termination of a material definitive agreement","2.01":"Completion of an acquisition or disposition of assets","2.02":"Results of operations and financial condition","2.03":"Creation of a direct financial obligation","2.05":"Costs associated with exit or disposal activities","2.06":"Material impairments","5.02":"Changes in directors or executive officers","7.01":"Regulation FD disclosure","8.01":"Other material events","9.01":"Financial statements and exhibits"};
 const formLabels={"10-K":"Annual report","10-Q":"Quarterly report","20-F":"Foreign issuer annual report","6-K":"Foreign issuer current report","8-K":"Current report","SC 13D":"Beneficial ownership disclosure","SC 13G":"Beneficial ownership disclosure","13F-HR":"Institutional holdings report","DEF 14A":"Proxy statement"};
 function filingUrl(cik,accession,doc){return "https://www.sec.gov/Archives/edgar/data/"+String(cik).replace(/^0+/,"")+"/"+String(accession).replace(/-/g,"")+"/"+encodeURIComponent(doc||"");}
+
+async function filingText(url){
+ const ua=process.env.FINTRAX_SEC_USER_AGENT;
+ const r=await fetch(url,{headers:{"User-Agent":ua,Accept:"text/html"},signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw new Error("SEC filing text unavailable.");
+ const html=(await r.text()).slice(0,4000000);
+ return html.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/gi," ").replace(/&amp;/gi,"&").replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&lt;/gi,"<").replace(/&gt;/gi,">").replace(/\s+/g," ").trim();
+}
+function extractSection(text,startPattern,endPatterns,maxLength=3200){
+ const start=startPattern.exec(text);if(!start)return null;
+ const offset=start.index+start[0].length;let end=text.length;
+ for(const pattern of endPatterns){const m=pattern.exec(text.slice(offset));if(m&&offset+m.index<end)end=offset+m.index;}
+ return text.slice(offset,Math.min(end,offset+maxLength)).trim()||null;
+}
 export default async function handler(req,res){
  if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed."});}
  const ticker=String(req.query.ticker||"").trim().toUpperCase().replace(/\./g,"-");
@@ -62,12 +76,29 @@ export default async function handler(req,res){
   }));
   const formerNames=(submissions.formerNames||[]).map(x=>({name:x.name,from:x.from,to:x.to})).slice(0,30);
   const acquisitionFilings=filings.filter(f=>f.form==="8-K"&&f.items.some(x=>x.code==="2.01"));
+  const annualFiling=filings.find(f=>f.form==="10-K"||f.form==="20-F")||null;
+  let businessOverview=null,riskOverview=null,legalProceedings=null;
+  if(annualFiling){
+   try{
+    const annualText=await filingText(annualFiling.url);
+    if(annualFiling.form==="10-K"){
+     businessOverview=extractSection(annualText,/Item\s+1\.\s*Business/i,[/Item\s+1A\.\s*Risk Factors/i,/Item\s+2\.\s*Properties/i],4200);
+     riskOverview=extractSection(annualText,/Item\s+1A\.\s*Risk Factors/i,[/Item\s+1B\./i,/Item\s+2\.\s*Properties/i],2800);
+     legalProceedings=extractSection(annualText,/Item\s+3\.\s*Legal Proceedings/i,[/Item\s+4\./i],2200);
+    }else{
+     businessOverview=extractSection(annualText,/Item\s+4\.\s*Information on the Company/i,[/Item\s+5\./i],4200);
+     riskOverview=extractSection(annualText,/Item\s+3\.\s*Key Information/i,[/Item\s+4\./i],2800);
+    }
+   }catch(error){console.warn("Annual filing section extraction unavailable:",annualFiling.accession);}
+  }
   const latestClose=price?.close==null?null:Number(price.close),shareCount=shares?.value_numeric==null?null:Number(shares.value_numeric);
   const marketCap=latestClose!=null&&shareCount!=null?latestClose*shareCount:null;
   return send(res,200,{
    company:{name:submissions.name||company.name,ticker:String(company.ticker).toUpperCase(),cik,exchange:company.exchange||submissions.exchanges?.[0]||null,sic:submissions.sic||null,sector:submissions.sicDescription||null,website:null,verificationStatus:entity?.verification_status||"SEC issuer directory",businessAddress:submissions.addresses?.business||null,mailingAddress:submissions.addresses?.mailing||null,formerNames,firstAvailableFiling:(recent.filingDate||[]).slice(-1)[0]||null,entityId:entity?.id||null},
    market:{price:latestClose,priceDate:price?.trading_date||null,currency:price?.currency||"USD",provider:price?.provider||null,priceSource:price?.source_url||null,sharesOutstanding:shareCount,sharesAsOf:shares?.as_of||shares?.period_end||null,marketCapitalisation:marketCap,marketCapitalisationMethod:marketCap==null?null:"Latest stored daily close × latest SEC-reported shares outstanding"},
    observations,valuations,ownership,filings,businessEvents,acquisitionFilings,
+   annualFiling:annualFiling?{date:annualFiling.date,url:annualFiling.url,form:annualFiling.form}:null,
+   businessOverview,riskOverview,legalProceedings,
    coverage:{secIssuerRecord:true,financialObservations:observations.length,marketPrice:!!price,sharesOutstanding:!!shares,marketCapitalisation:marketCap!=null,ownershipRelationships:ownership.length,acquisitionRelatedFilings:acquisitionFilings.length},
    methodology:{history:"Former legal names and SEC filing chronology are shown where the issuer's SEC submissions disclose them. The earliest filing shown is the earliest item in the SEC submissions recent-file window, not necessarily the company's founding date.",acquisitions:"An 8-K filing carrying Item 2.01 is flagged as an acquisition/disposition filing. FINTRAX does not infer the acquired target or deal value without reading and verifying the underlying filing.",marketCap:"Estimated market capitalisation is calculated only when a Newton Analytics daily closing price and SEC-reported shares outstanding are both available. It is not enterprise value.",netWorth:"A company valuation or ownership stake is not a person's net worth."},
    retrievedAt:new Date().toISOString()
