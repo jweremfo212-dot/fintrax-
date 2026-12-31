@@ -135,7 +135,7 @@ const compact=(v,c="USD")=>new Intl.NumberFormat("en-US",{style:"currency",curre
  const date=v=>v?new Date(v).toLocaleDateString("en-US",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}):"date unavailable";
  const normalize=s=>String(s||"").toLowerCase().replace(/&/g,"and").replace(/[^a-z0-9]+/g," ").trim();
  try{
-  const r=await fetch("/api/wealth-tracking",{headers:{Accept:"application/json"}});
+  const r=await fetch("/api/wealth-tracking?summary=people",{headers:{Accept:"application/json"}});
   if(!r.ok)throw Error("wealth endpoint "+r.status);
   const data=await r.json(),people=data.people||[];window.__fintraxStakes=data.stakes||[];renderTop20(people,data.generatedAt);
   const ranked=people.filter(p=>p.netWorth!=null).sort((a,b)=>Number(b.netWorth)-Number(a.netWorth));
@@ -161,7 +161,7 @@ const compact=(v,c="USD")=>new Intl.NumberFormat("en-US",{style:"currency",curre
    card.dataset.wealthRank=rank||"999999";
   }
   cards.sort((a,b)=>Number(a.dataset.wealthRank)-Number(b.dataset.wealthRank)).forEach(card=>grid.append(card));
-  setInterval(async()=>{try{const fresh=await fetch("/api/wealth-tracking",{cache:"no-store"});if(!fresh.ok)return;const next=await fresh.json();window.__fintraxStakes=next.stakes||[];renderTop20(next.people||[],next.generatedAt);countdown=900;}catch(e){}},900000);
+  setInterval(async()=>{try{const fresh=await fetch("/api/wealth-tracking?summary=people",{cache:"default"});if(!fresh.ok)return;const next=await fresh.json();window.__fintraxStakes=next.stakes||[];renderTop20(next.people||[],next.generatedAt);countdown=900;}catch(e){}},900000);
  }catch(error){for(const card of document.querySelectorAll(".person")){const block=document.createElement("div");block.className="person-wealth";block.innerHTML="<strong class='wealth-unavailable'>Estimate unavailable</strong><small>Wealth feed temporarily unavailable</small>";const role=card.querySelector(".role");if(role)role.insertAdjacentElement("afterend",block);}}
 })();
 </script><script src="/assets/session-nav.js" defer></script></body></html>
