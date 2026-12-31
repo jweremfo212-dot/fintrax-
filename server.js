@@ -21,6 +21,7 @@ const apiHandlers = {
   "/api/company-dossier": "./api/company-dossier.js",
   "/api/intelligence/overview": "./api/intelligence-overview.js",
   "/api/wealth-tracking": "./api/wealth-tracking.js",
+  "/api/billionaire-profile": "./api/billionaire-profile.js",
   "/api/intelligence/refresh": "./api/intelligence-refresh.js",
   "/api/market-indices": "./api/market-indices.js",
   "/api/market-test": "./api/market-test.js",
