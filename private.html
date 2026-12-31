@@ -19,7 +19,7 @@
 @media(max-width:760px){.visual-hub{grid-template-columns:1fr 1fr}.visual-tile{min-height:150px}}
 @media(max-width:480px){.visual-hub{grid-template-columns:1fr}.visual-tile{min-height:170px}}
 </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"></head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"><script src="/assets/company-brands.js"></script></head>
 <body>
 <main class="shell">
   <header><a class="brand" href="/" aria-label="FINTRAX home"><img class="brand-logo" src="/assets/fintrax-wordmark.svg" alt="FINTRAX"></a><a class="back" href="/#wealth-intelligence">← FINTRAX · Wealth &amp; Company Intelligence</a></header>
@@ -84,7 +84,7 @@ async function loadPrivateData(){
 }
 if(!company){root.innerHTML='<div class="error">This private-company profile is not in the current FINTRAX directory. <a href="/company.html">Return to company search</a>.</div>';}
 else{
-  root.innerHTML='<section class="head"><span class="status">● Private company · Not exchange-listed</span><h2>'+esc(company.name)+'</h2><div class="meta">'+esc(company.sector)+' · No public ticker</div><p class="description">'+esc(company.description)+'</p></section>'+
+  const logoUrl=window.FINTRAX_BRANDS?.logoUrl(null,company.name,company.website,slug);const logo=logoUrl?'<img src="'+esc(logoUrl)+'" alt="" style="width:48px;height:48px;object-fit:contain;vertical-align:middle;margin-right:14px;border-radius:12px;background:#fff;padding:7px" onerror="this.style.display=\'none\'">':'';root.innerHTML='<section class="head"><span class="status">● Private company · Not exchange-listed</span><h2>'+logo+esc(company.name)+'</h2><div class="meta">'+esc(company.sector)+' · No public ticker</div><p class="description">'+esc(company.description)+'</p></section>'+
   '<section class="grid"><article class="card"><h3>Listing status</h3><div class="value">Private</div><p>Shares are not listed on a public stock exchange. No public ticker or exchange quote is available.</p></article>'+
   '<article class="card"><h3>Public market data</h3><div class="value">Not applicable</div><p>FINTRAX will not display a fabricated stock price, daily change or public market capitalisation.</p></article>'+
   '<article class="card"><h3>Company source</h3><div class="value"><a href="'+esc(company.source)+'" target="_blank" rel="noopener noreferrer">'+esc(company.sourceLabel)+' ↗</a></div><p>Official company website. This is a company profile source, not an independent financial audit.</p></article>'+
