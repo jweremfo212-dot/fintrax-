@@ -22,6 +22,7 @@ const apiHandlers = {
   "/api/intelligence/overview": "./api/intelligence-overview.js",
   "/api/intelligence-hub": "./api/intelligence-hub.js",
   "/api/news": "./api/news.js",
+  "/api/news-analysis": "./api/news-analysis.js",
   "/api/wealth-tracking": "./api/wealth-tracking.js",
   "/api/billionaire-profile": "./api/billionaire-profile.js",
   "/api/person-wealth-history": "./api/person-wealth-history.js",
