@@ -1,16 +1,15 @@
 const FEEDS=[
- {name:"BBC Business",url:"https://feeds.bbci.co.uk/news/business/rss.xml",tags:["all","companies","wealth","deals"]},
- {name:"BBC Technology",url:"https://feeds.bbci.co.uk/news/technology/rss.xml",tags:["all","technology"]},
- {name:"BBC Africa",url:"https://feeds.bbci.co.uk/news/world/africa/rss.xml",tags:["all","africa"]},
- {name:"Bloomberg Markets",url:"https://www.bloomberg.com/feeds/markets/news.rss",tags:["all","companies","wealth","deals"]},
- {name:"Bloomberg Technology",url:"https://www.bloomberg.com/feeds/technology/news.rss",tags:["all","technology"]},
- {name:"Financial Times",url:"https://www.ft.com/rss/home",tags:["all","companies","wealth","deals"]},
- {name:"CNBC Business",url:"https://www.cnbc.com/id/10001147/device/rss/rss.html",tags:["all","companies","wealth","deals"]},
- {name:"The Guardian Business",url:"https://www.theguardian.com/business/rss",tags:["all","companies","wealth"]},
- {name:"Reuters (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:reuters.com+(business+OR+finance+OR+companies+OR+technology)&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals","technology"]},
- {name:"Associated Press (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:apnews.com+(business+OR+finance+OR+technology)&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals","technology"]},
- {name:"CNN Business (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:cnn.com/business&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals"]},
- {name:"Africa business (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+(Africa+business+OR+Ghana+economy+OR+African+investment)&hl=en-US&gl=US&ceid=US:en",tags:["all","africa"]}
+ {name:"BBC Business and World",url:"https://news.google.com/rss/search?q=when:2d+site:bbc.com/news+(business+OR+companies+OR+wealth+OR+technology)",tags:["all","companies","wealth","deals","technology"]},
+ {name:"BBC Africa",url:"https://news.google.com/rss/search?q=when:2d+site:bbc.com/news/world/africa",tags:["all","africa"]},
+ {name:"CNN Business",url:"https://news.google.com/rss/search?q=when:2d+site:cnn.com/business",tags:["all","companies","wealth","deals"]},
+ {name:"Reuters Business",url:"https://news.google.com/rss/search?q=when:2d+site:reuters.com+(business+OR+finance+OR+companies+OR+technology)",tags:["all","companies","wealth","deals","technology"]},
+ {name:"Associated Press",url:"https://news.google.com/rss/search?q=when:2d+site:apnews.com+(business+OR+finance+OR+technology)",tags:["all","companies","wealth","deals","technology"]},
+ {name:"Bloomberg Markets",url:"https://news.google.com/rss/search?q=when:2d+site:bloomberg.com+(markets+OR+business+OR+wealth)",tags:["all","companies","wealth","deals"]},
+ {name:"Bloomberg Technology",url:"https://news.google.com/rss/search?q=when:2d+site:bloomberg.com/technology",tags:["all","technology"]},
+ {name:"Financial Times",url:"https://news.google.com/rss/search?q=when:2d+site:ft.com+(business+OR+companies+OR+markets)",tags:["all","companies","wealth","deals"]},
+ {name:"CNBC",url:"https://news.google.com/rss/search?q=when:2d+site:cnbc.com+(business+OR+markets+OR+technology)",tags:["all","companies","wealth","deals","technology"]},
+ {name:"The Guardian Business",url:"https://news.google.com/rss/search?q=when:2d+site:theguardian.com/business",tags:["all","companies","wealth"]},
+ {name:"Africa business",url:"https://news.google.com/rss/search?q=when:2d+(Africa+business+OR+Ghana+economy+OR+African+investment)",tags:["all","africa"]}
 ];
 const cache=new Map(),inflight=new Map(),TTL=120000;
 function decode(s=""){return String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
