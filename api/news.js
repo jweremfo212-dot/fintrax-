@@ -1,47 +1,22 @@
-const ALLOWED={all:'(business OR finance OR markets OR acquisition OR merger OR investment)',deals:'(acquisition OR merger OR takeover OR divestiture OR IPO)',companies:'(company OR corporate OR earnings OR CEO OR regulation)',wealth:'(billionaire OR investor OR wealth OR family office OR hedge fund)',technology:'(technology OR artificial intelligence OR semiconductor OR cloud computing)',africa:'(Africa business OR Ghana economy OR African investment OR African companies)'};
-const cache=new Map();const inflight=new Map();let queue=Promise.resolve();let lastRequestAt=0;
-const CACHE_MS=5*60*1000;
-const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-function send(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control",status===200?"public, s-maxage=180, stale-while-revalidate=600":"no-store");res.end(JSON.stringify(body));}
-function scheduledFetch(url){
- const task=queue.then(async()=>{
-  const wait=Math.max(0,5000-(Date.now()-lastRequestAt));if(wait)await delay(wait);
-  lastRequestAt=Date.now();
-  const response=await fetch(url,{headers:{"User-Agent":"FINTRAX News Intelligence/1.0","Accept":"application/json"},signal:AbortSignal.timeout(25000)});
-  if(!response.ok)throw new Error("GDELT returned HTTP "+response.status);
-  const type=String(response.headers.get("content-type")||"");
-  if(!type.includes("json"))throw new Error("GDELT returned a non-JSON response.");
-  return response.json();
- });
- queue=task.then(()=>undefined,()=>undefined);
- return task;
-}
-async function loadCategory(category){
- const now=Date.now(),existing=cache.get(category);
- if(existing&&now-existing.savedAt<CACHE_MS)return {...existing.payload,cached:true};
- if(inflight.has(category))return inflight.get(category);
- const task=(async()=>{
-  try{
-   const endpoint=new URL("https://api.gdeltproject.org/api/v2/doc/doc");
-   endpoint.searchParams.set("query",ALLOWED[category]);endpoint.searchParams.set("mode","ArtList");endpoint.searchParams.set("format","json");endpoint.searchParams.set("maxrecords","25");endpoint.searchParams.set("sort","DateDesc");endpoint.searchParams.set("timespan","3d");
-   const payload=await scheduledFetch(endpoint);
-   const seen=new Set();
-   const articles=(Array.isArray(payload.articles)?payload.articles:[]).map(a=>({title:String(a.title||"").trim(),url:String(a.url||""),domain:String(a.domain||""),sourceCountry:String(a.sourcecountry||""),language:String(a.language||""),publishedAt:a.seendate?String(a.seendate):null,image:a.socialimage&&/^https:\/\//i.test(a.socialimage)?String(a.socialimage):null}))
-    .filter(a=>a.title&&/^https:\/\//i.test(a.url)&&!seen.has(a.url)&&seen.add(a.url)).slice(0,25);
-   const result={category,generatedAt:new Date().toISOString(),window:"Last 3 days",source:"GDELT Project Global Knowledge Graph",articles};
-   cache.set(category,{savedAt:Date.now(),payload:result});return result;
-  }catch(error){
-   console.error("FINTRAX GDELT feed request failed:",error instanceof Error?error.message:"unknown");
-   if(existing)return {...existing.payload,cached:true,stale:true};
-   throw error;
-  }finally{inflight.delete(category);}
- })();
- inflight.set(category,task);return task;
-}
-export default async function handler(req,res){
- if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed."});}
- const category=String(req.query.category||"all").toLowerCase();
- if(!Object.hasOwn(ALLOWED,category))return send(res,400,{error:"Unknown news category."});
- try{return send(res,200,await loadCategory(category));}
- catch(error){return send(res,503,{error:"The global news feed is temporarily unavailable. Please retry shortly.",category});}
-}
+const FEEDS=[
+ {name:"BBC Business",url:"https://feeds.bbci.co.uk/news/business/rss.xml",tags:["all","companies","wealth","deals"]},
+ {name:"BBC Technology",url:"https://feeds.bbci.co.uk/news/technology/rss.xml",tags:["all","technology"]},
+ {name:"BBC Africa",url:"https://feeds.bbci.co.uk/news/world/africa/rss.xml",tags:["all","africa"]},
+ {name:"Bloomberg Markets",url:"https://www.bloomberg.com/feeds/markets/news.rss",tags:["all","companies","wealth","deals"]},
+ {name:"Bloomberg Technology",url:"https://www.bloomberg.com/feeds/technology/news.rss",tags:["all","technology"]},
+ {name:"Financial Times",url:"https://www.ft.com/rss/home",tags:["all","companies","wealth","deals"]},
+ {name:"CNBC Business",url:"https://www.cnbc.com/id/10001147/device/rss/rss.html",tags:["all","companies","wealth","deals"]},
+ {name:"The Guardian Business",url:"https://www.theguardian.com/business/rss",tags:["all","companies","wealth"]},
+ {name:"Reuters (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:reuters.com+(business+OR+finance+OR+companies+OR+technology)&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals","technology"]},
+ {name:"Associated Press (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:apnews.com+(business+OR+finance+OR+technology)&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals","technology"]},
+ {name:"CNN Business (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+site:cnn.com/business&hl=en-US&gl=US&ceid=US:en",tags:["all","companies","wealth","deals"]},
+ {name:"Africa business (Google News index)",url:"https://news.google.com/rss/search?q=when:2d+(Africa+business+OR+Ghana+economy+OR+African+investment)&hl=en-US&gl=US&ceid=US:en",tags:["all","africa"]}
+];
+const cache=new Map();const inflight=new Map();const TTL=120000;
+function decode(s=""){return String(s).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/&#x([\da-f]+);/gi,(_,n)=>String.fromCodePoint(parseInt(n,16))).replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();}
+function tag(xml,name){const m=xml.match(new RegExp("<"+name+"(?:\\s[^>]*)?>([\\s\\S]*?)<\\/"+name+">","i"));return m?decode(m[1]):"";}
+function parse(xml,source){const items=[...xml.matchAll(/<item(?:\\s[^>]*)?>([\\s\\S]*?)<\\/item>/gi)];return items.map(m=>{const x=m[1];const title=tag(x,"title");let link=tag(x,"link");if(!link){const lm=x.match(/<link[^>]*href=["']([^"']+)["']/i);link=lm?.[1]||"";}const date=tag(x,"pubDate")||tag(x,"published")||tag(x,"updated");const description=tag(x,"description")||tag(x,"summary")||tag(x,"content:encoded");const domain=(()=>{try{return new URL(link).hostname.replace(/^www\./,"")}catch{return ""}})();return {title,url:link,source,publishedAt:date&&Number.isFinite(Date.parse(date))?new Date(date).toISOString():null,excerpt:description.slice(0,650),domain};}).filter(a=>a.title&&/^https?:\/\//i.test(a.url));}
+async function fetchFeed(feed){const r=await fetch(feed.url,{headers:{"User-Agent":"FINTRAX News Desk/1.0 (+https://fintrax-zfue.onrender.com/news.html)","Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml"},signal:AbortSignal.timeout(9000)});if(!r.ok)throw new Error(feed.name+" HTTP "+r.status);return parse(await r.text(),feed.name).map(a=>({...a,categories:feed.tags}));}
+function relevant(a,category){if(category==="all")return true;const s=(a.title+" "+a.excerpt+" "+a.domain).toLowerCase();const rules={deals:/merger|acquisition|takeover|buyout|deal|ipo|divest|purchase|sale|investment/,companies:/company|companies|corporate|earnings|ceo|business|firm|shares|stock|revenue/,wealth:/billionaire|millionaire|wealth|investor|fund|fortune|net worth|family office/,technology:/artificial intelligence|\bai\b|technology|chip|semiconductor|cloud|software|robot|data centre|data center/,africa:/africa|ghana|nigeria|kenya|south africa|ethiopia|rwanda|ivory coast|senegal|accra/};return rules[category]?.test(s)??true;}
+async function load(category){const cached=cache.get(category);if(cached&&Date.now()-cached.at<TTL)return {...cached.data,cached:true};if(inflight.has(category))return inflight.get(category);const p=(async()=>{const feeds=FEEDS.filter(f=>f.tags.includes(category));const settled=await Promise.allSettled(feeds.map(fetchFeed));let articles=settled.flatMap(x=>x.status==="fulfilled"?x.value:[]);const failures=settled.filter(x=>x.status==="rejected").length;const seen=new Set();articles=articles.filter(a=>{const k=a.url.split("?")[0].toLowerCase();if(seen.has(k))return false;seen.add(k);return relevant(a,category);}).sort((a,b)=>(Date.parse(b.publishedAt||"")||0)-(Date.parse(a.publishedAt||"")||0)).slice(0,60);if(!articles.length&&cached)return {...cached.data,cached:true,stale:true};if(!articles.length)throw new Error("No source feeds returned usable articles.");const data={category,generatedAt:new Date().toISOString(),refreshIntervalSeconds:120,sourceCount:feeds.length-failures,failedSourceCount:failures,articles};cache.set(category,{at:Date.now(),data});return data;})().finally(()=>inflight.delete(category));inflight.set(category,p);return p;}
+export default async function handler(req,res){if(req.method!=="GET"){res.setHeader("Allow","GET");res.status(405).end();return;}const category=String(req.query.category||"all").toLowerCase();if(!["all","deals","companies","wealth","technology","africa"].includes(category)){res.status(400).json({error:"Unknown category"});return;}try{const data=await load(category);res.setHeader("Cache-Control","public, s-maxage=60, stale-while-revalidate=60");res.status(200).json(data);}catch(e){console.error("FINTRAX news aggregation failed:",e?.message||e);res.status(503).json({error:"News feeds are temporarily unavailable. Retry shortly.",category});}}
