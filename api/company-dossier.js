@@ -9,7 +9,7 @@ const formLabels={"10-K":"Annual report","10-Q":"Quarterly report","20-F":"Forei
 function filingUrl(cik,accession,doc){return "https://www.sec.gov/Archives/edgar/data/"+String(cik).replace(/^0+/,"")+"/"+String(accession).replace(/-/g,"")+"/"+encodeURIComponent(doc||"");}
 export default async function handler(req,res){
  if(req.method!=="GET"){res.setHeader("Allow","GET");return send(res,405,{error:"Method not allowed."});}
- const ticker=String(req.query.ticker||"").trim().toUpperCase().replace(/\\./g,"-");
+ const ticker=String(req.query.ticker||"").trim().toUpperCase().replace(/\./g,"-");
  if(!/^[A-Z0-9-]{1,10}$/.test(ticker))return send(res,400,{error:"A valid ticker is required."});
  try{
   const database=db();
