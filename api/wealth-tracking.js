@@ -50,7 +50,7 @@ export default async function handler(req,res) {
         left join lateral(select valuation_type,value_numeric,currency_code,as_of,source_key,source_url,evidence_class,confidence,methodology
           from private.intelligence_valuations where entity_id=e.id order by as_of desc limit 1)v on true
         left join lateral(select close,trading_date,provider from private.market_daily_prices
-          where symbol=upper(coalesce(e.identifiers->>'ticker',e.attributes->>'ticker','')) and market='US'
+          where symbol=upper(coalesce(e.identifiers->>'ticker',e.attributes->>'ticker','')) and market='US' and provider='Newton Analytics'
           order by trading_date desc limit 1)p on true
         left join lateral(select value_numeric,as_of from private.intelligence_observations
           where entity_id=e.id and metric_key='sec_shares_outstanding'
