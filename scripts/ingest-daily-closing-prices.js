@@ -38,9 +38,9 @@ function asDate(value) {
 }
 const client = await pool.connect();
 try {
-  const prior = await client.query("select status,bars_saved from private.market_daily_sync where market='US' and trading_date=$1", [date]);
-  const sufficientlyComplete = prior.rows[0]?.status === "success" && Number(prior.rows[0]?.bars_saved||0) >= Math.ceil(symbols.length*0.8);
-  if (sufficientlyComplete) console.log("Newton Analytics daily closing prices already ingested for", date, "with", prior.rows[0].bars_saved, "bars.");
+  const prior = await client.query("select count(distinct symbol)::int as symbols_saved from private.market_daily_prices where market='US' and trading_date=$1 and provider='Newton Analytics'", [date]);
+  const sufficientlyComplete = Number(prior.rows[0]?.symbols_saved||0) >= Math.ceil(symbols.length*0.8);
+  if (sufficientlyComplete) console.log("Newton Analytics daily closing prices already ingested for", date, "with", prior.rows[0].symbols_saved, "symbols.");
   else {
     await client.query("insert into private.market_daily_sync(market,trading_date,status,symbols_requested) values('US',$1,'running',$2) on conflict(market) do update set trading_date=excluded.trading_date,status='running',symbols_requested=excluded.symbols_requested,error=null", [date,symbols.length]);
     let saved=0, failures=[];
