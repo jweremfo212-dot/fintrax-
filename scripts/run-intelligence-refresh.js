@@ -20,6 +20,7 @@ const scripts = [
   "scripts/ingest-daily-closing-prices.js",
   "scripts/ingest-sec-companyfacts.js",
   "scripts/ingest-gleif-registry.js",
+  "scripts/ingest-gleif-parent-relationships.js",
   "scripts/refresh-stake-valuations.js"
 ];
 
