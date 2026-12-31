@@ -15,6 +15,7 @@ const pool = new Pool({
 
 const lockId = "728194602431";
 const scripts = [
+  "scripts/ingest-billionaire-net-worth.js",
   "scripts/ingest-sec-directory.js",
   "scripts/ingest-sec-companyfacts.js",
   "scripts/ingest-gleif-registry.js",
