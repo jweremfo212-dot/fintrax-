@@ -1,3 +1,4 @@
+import { db } from "./lib/auth.js";
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
@@ -133,4 +134,9 @@ const server = createServer(async (req, res) => {
 });
 
 const port = Number(process.env.PORT || 10000);
-server.listen(port, "0.0.0.0", () => console.log("FINTRAX listening on port " + port));
+server.listen(port, "0.0.0.0", () => {
+  console.log("FINTRAX listening on port " + port);
+  db().query("select 1")
+    .then(() => console.info("FINTRAX database warm-up completed."))
+    .catch(error => console.error("FINTRAX database warm-up failed:", error instanceof Error ? error.message : "unknown"));
+});
