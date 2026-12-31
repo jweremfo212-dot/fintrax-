@@ -30,7 +30,7 @@ export default async function handler(req,res){
     o.currency_code,o.as_of,o.published_at,o.source_key,o.source_url,o.evidence_class,o.confidence,o.methodology
    from private.intelligence_observations o
    join private.intelligence_entities e on e.id=o.entity_id
-   where coalesce(o.as_of,o.published_at,o.retrieved_at)>=now()-interval '120 days'
+   where e.entity_type='company'\n    and o.metric_key in ('sec_revenue','sec_net_income','sec_operating_income','sec_total_assets','sec_total_liabilities','sec_stockholders_equity','sec_operating_cash_flow','sec_cash_and_cash_equivalents','sec_shares_outstanding')\n    and coalesce(o.as_of,o.published_at,o.retrieved_at)>=now()-interval '120 days'
    union all
    select 'valuation',e.canonical_name,e.entity_type,v.valuation_type,v.value_numeric::text,v.currency_code,
     v.as_of,v.published_at,v.source_key,v.source_url,v.evidence_class,v.confidence,v.methodology
