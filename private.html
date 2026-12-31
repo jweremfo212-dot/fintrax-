@@ -18,7 +18,7 @@
 .visual-tile i{font-style:normal;display:inline-flex;margin-top:10px;padding:6px 9px;border:1px solid #4bb69a;border-radius:7px;background:#052c27aa;color:#dffdf3;font-size:9px;font-weight:800}
 @media(max-width:760px){.visual-hub{grid-template-columns:1fr 1fr}.visual-tile{min-height:150px}}
 @media(max-width:480px){.visual-hub{grid-template-columns:1fr}.visual-tile{min-height:170px}}
-</style>
+.corp-timeline{display:grid;gap:10px;margin-top:14px}.corp-event{display:grid;grid-template-columns:105px 1fr;gap:14px;padding:14px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(120deg,#122438,#0b1725)}.corp-date{font:10px 'DM Mono',monospace;color:var(--accent)}.corp-event b{font-size:12px}.corp-event p{font-size:10px;color:var(--muted);line-height:1.75;margin:5px 0}.corp-event a{font-size:10px;font-weight:800}@media(max-width:560px){.corp-event{grid-template-columns:1fr;gap:5px}}</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/600.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/google-sans@5.3.2/700.css"><script src="/assets/company-brands.js"></script></head>
 <body>
 <main class="shell">
@@ -67,6 +67,10 @@ function renderFunding(items){
   if(!items?.length)return empty("No funding round has been independently source-checked and recorded in the FINTRAX dataset yet.");
   return '<div class="data-table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Round</th><th>Amount</th><th>Reported valuation</th><th>Source</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.round||"Not stated")+'</td><td>'+esc(x.amount||"Not disclosed")+'</td><td>'+esc(x.valuation||"Not disclosed")+'</td><td><a class="source-link" href="'+esc(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(x.sourceLabel||"Source")+' ↗</a></td></tr>').join("")+'</tbody></table></div>';
 }
+function renderCorporateEvents(items){
+ if(!items||!items.length)return empty("No company-specific acquisition or milestone records have been verified for this profile yet. This is a research coverage gap, not evidence that no events occurred.");
+ return '<div class="corp-timeline">'+items.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>'<article class="corp-event"><div class="corp-date">'+esc(x.date)+'</div><div><b>'+esc(x.title)+'</b><p>'+esc(x.type)+' · '+esc(x.detail)+'</p><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.source)+' announcement ↗</a></div></article>').join("")+'</div>';
+}
 async function loadPrivateData(){
   const coverage=document.getElementById("coverage");
   try{
@@ -78,6 +82,7 @@ async function loadPrivateData(){
     coverage.innerHTML='<div class="data-section"><h3>Research coverage</h3><p class="section-note">FINTRAX verification status · Retrieved '+esc(new Date(data.retrievedAt).toLocaleString())+'</p><div class="grid"><article class="card"><h3>Financial statements</h3><div class="value">'+(data.coverage.financialStatements!=="not_yet_verified"?"Source-backed metrics":"Not yet verified")+'</div><p>Company-reported or filing-based financial data.</p></article><article class="card"><h3>Funding history</h3><div class="value">'+(data.coverage.fundingHistory!=="not_yet_verified"?"Source-backed rounds":"Not yet verified")+'</div><p>Source-backed funding rounds and investors.</p></article><article class="card"><h3>Private valuation</h3><div class="value">'+(data.valuation?"Reported figure available":"Not yet verified")+'</div><p>Round valuation is not public market capitalisation.</p></article><article class="card"><h3>Evidence standard</h3><div class="value">Source required</div><p>Every figure needs a source, date, period and unit.</p></article></div></div>'+
     '<div class="data-section"><h3>Financial information</h3><p class="section-note">Reported operating metrics only. Figures are not inferred from company size or funding.</p>'+renderFinancials(data.financials)+'</div>'+
     '<div class="data-section"><h3>Funding history</h3><p class="section-note">Funding amounts and valuations are reported private-market events, not continuously traded prices.</p>'+renderFunding(data.fundingRounds)+'</div>'+
+    '<div class="data-section"><h3>Company history, acquisitions &amp; strategic events</h3><p class="section-note">Source-backed milestones and transactions. Announced agreements are distinguished from completed acquisitions.</p>'+renderCorporateEvents(data.corporateEvents)+'</div>'+
     '<div class="data-section"><h3>Valuation</h3><p class="section-note">A reported financing valuation is specific to its transaction date and terms.</p>'+(data.valuation?renderFinancials([data.valuation]):empty("No sourced valuation record is available in FINTRAX yet."))+'</div>'+
     '<div class="notice"><strong>Methodology:</strong> '+esc(data.methodology.rule)+' '+esc(data.methodology.valuation)+' '+esc(data.methodology.missingData)+'</div>';
   }catch(error){coverage.innerHTML='<div class="error">'+esc(error.message)+'</div>';}
