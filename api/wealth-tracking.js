@@ -19,7 +19,8 @@ export default async function handler(req,res) {
       db.query(`select p.id,p.canonical_name,p.slug,p.country_code,p.verification_status,p.attributes,
         n.value_numeric as net_worth,n.currency_code as net_worth_currency,n.as_of as net_worth_as_of,
         n.source_key as net_worth_source,n.source_url as net_worth_source_url,n.evidence_class as net_worth_evidence,
-        n.confidence as net_worth_confidence,n.methodology as net_worth_methodology
+        n.confidence as net_worth_confidence,n.methodology as net_worth_methodology,
+        prior.value_numeric as previous_net_worth,prior.as_of as previous_net_worth_as_of
         from private.intelligence_entities p
         left join lateral (select value_numeric,currency_code,as_of,source_key,source_url,evidence_class,confidence,methodology
           from private.intelligence_observations where entity_id=p.id
@@ -27,6 +28,10 @@ export default async function handler(req,res) {
           order by coalesce(as_of,published_at,retrieved_at) desc,
             case source_key when 'forbes_real_time_billionaires' then 0 when 'komed3_forbes_rtb' then 1 else 2 end
           limit 1) n on true
+        left join lateral (select value_numeric,as_of from private.intelligence_observations where entity_id=p.id
+          and metric_key in ('net_worth_usd','estimated_net_worth_usd','net_worth') and source_key=n.source_key
+          and coalesce(as_of,published_at,retrieved_at) < coalesce(n.as_of,n.published_at,n.retrieved_at)
+          order by coalesce(as_of,published_at,retrieved_at) desc limit 1) prior on true
         where p.entity_type='person' and coalesce(p.attributes->>'lifecycle_status','living') <> 'deceased' order by n.value_numeric desc nulls last,p.canonical_name limit 5000`),
       db.query(`select o.id as ownership_id,o.owner_entity_id,o.subject_entity_id,
         owner.canonical_name as owner_name,subject.canonical_name as company_name,coalesce(subject.identifiers->>'ticker',subject.attributes->>'ticker') as ticker,
@@ -77,11 +82,11 @@ export default async function handler(req,res) {
     const people=peopleResult.rows.map(p=>{
       const x=byOwner.get(p.id)||{count:0,valuedCount:0,total:0,currency:"USD"};
       return {id:p.id,name:p.canonical_name,slug:p.slug,countryCode:p.country_code,verificationStatus:p.verification_status,
-        trackingStatus:p.attributes?.tracking_status||"unclassified",netWorth:p.net_worth==null?null:Number(p.net_worth),
+        trackingStatus:p.attributes?.tracking_status||"unclassified",wealthSources:Array.isArray(p.attributes?.wealth_sources)?p.attributes.wealth_sources:[],wealthIndustries:Array.isArray(p.attributes?.wealth_industries)?p.attributes.wealth_industries:[],reportedRank:p.attributes?.billionaire_rank??null,netWorth:p.net_worth==null?null:Number(p.net_worth),
         netWorthCurrency:p.net_worth_currency||null,netWorthAsOf:p.net_worth_as_of||null,netWorthSource:p.net_worth_source==="komed3_forbes_rtb"?"Komed3 Forbes-derived billionaire dataset":p.net_worth_source==="forbes_real_time_billionaires"?"Forbes Real-Time Billionaires":p.net_worth_source||null,
         netWorthSourceUrl:p.net_worth_source_url||null,netWorthEvidence:p.net_worth_evidence||null,
         netWorthConfidence:p.net_worth_confidence==null?null:Number(p.net_worth_confidence),
-        netWorthMethodology:p.net_worth_methodology||null,trackedStakeCount:x.count,
+        netWorthMethodology:p.net_worth_methodology||null,previousNetWorth:p.previous_net_worth==null?null:Number(p.previous_net_worth),previousNetWorthAsOf:p.previous_net_worth_as_of||null,dailyChange:p.net_worth!=null&&p.previous_net_worth!=null?Number(p.net_worth)-Number(p.previous_net_worth):null,dailyChangePercent:p.net_worth!=null&&p.previous_net_worth!=null&&Number(p.previous_net_worth)!==0?(Number(p.net_worth)-Number(p.previous_net_worth))/Number(p.previous_net_worth)*100:null,trackedStakeCount:x.count,
         trackedStakeValue:x.valuedCount?x.total:null,trackedStakeCurrency:x.currency};
     });
     return send(res,200,{
