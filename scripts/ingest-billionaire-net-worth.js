@@ -12,11 +12,16 @@ async function main(){
  const latestText=(await getText("latest")).trim();
  if(!/^\d{4}-\d{2}-\d{2}$/.test(latestText)) throw new Error("Unexpected billionaire feed latest-date response: "+latestText.slice(0,80));
  const asOf=latestText;
+ const sourceKey="komed3_forbes_rtb";
+ const prior=await pool.query("select count(*)::int as records,max(as_of)::date as source_date from private.intelligence_observations where source_key=$1 and metric_key='estimated_net_worth_usd'",[sourceKey]);
+ if(prior.rows[0]?.source_date && String(prior.rows[0].source_date).slice(0,10)>=asOf && Number(prior.rows[0].records||0)>=1000){
+  console.log(JSON.stringify({job:"billionaire_net_worth_ingestion",status:"skipped",sourceDate:asOf,reason:"This source snapshot is already ingested.",existingRecords:prior.rows[0].records}));
+  return;
+ }
  const payload=JSON.parse(await getText("list/rtb/"+asOf));
  if(payload.date!==asOf||!Array.isArray(payload.list)||payload.list.length<1000) throw new Error("Billionaire source list failed date/coverage validation.");
  const records=payload.list.filter(x=>x&&typeof x.name==="string"&&x.name.trim()&&typeof x.networth==="number"&&Number.isFinite(x.networth));
  if(records.length<1000) throw new Error("Billionaire source returned too few usable people.");
- const sourceKey="komed3_forbes_rtb";
  await pool.query(`insert into private.intelligence_sources(source_key,source_name,source_url,source_type,coverage,licensing_note,enabled,updated_at)
  values($1,$2,$3,'third_party_estimate',$4,$5,true,now())
  on conflict(source_key) do update set source_name=excluded.source_name,source_url=excluded.source_url,coverage=excluded.coverage,licensing_note=excluded.licensing_note,enabled=true,updated_at=now()`,
