@@ -18,9 +18,9 @@ const scripts = [
   "scripts/ingest-billionaire-net-worth.js",
   "scripts/ingest-sec-directory.js",
   "scripts/ingest-daily-closing-prices.js",
-  "scripts/ingest-sec-companyfacts.js",
   "scripts/ingest-gleif-registry.js",
   "scripts/ingest-gleif-parent-relationships.js",
+  "scripts/ingest-sec-companyfacts.js",
   "scripts/refresh-stake-valuations.js"
 ];
 
